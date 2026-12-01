@@ -1,0 +1,25 @@
+{
+  "name": "@veltrackers/api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --port 4500",
+    "deploy": "wrangler deploy",
+    "d1:migrate:local": "wrangler d1 migrations apply veltrackers-db --local",
+    "d1:migrate:remote": "wrangler d1 migrations apply veltrackers-db --remote",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^0.19.5",
+    "@scalar/hono-api-reference": "^0.9.34",
+    "hono": "^4.7.10",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250508.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.168.0"
+  }
+}

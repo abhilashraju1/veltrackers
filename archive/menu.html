@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu &mdash; 104 Creations &amp; 11 Sections | V12 CARF&Eacute;</title>
+  <meta name="description" content="Explore the full 104-item menu index of V12 CARF&Eacute; across 11 precision categories: Waffle Balls, Brownies, Shakes, Sundaes, Cheesecakes, Kunafa, Matilda Cakes, Matcha, and Pitstop Specials.">
+  
+  <link rel="icon" type="image/svg+xml" href="assets/images/v12-emblem.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <aside class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-bar-info">
+        <span><span class="pulse-dot"></span> Flagship Hub: <strong>174 Westgate, Bradford, BD1 2RN</strong></span>
+        <span>&bull;</span>
+        <span>Delivery &amp; Collection: <strong>Uber Eats &bull; Just Eat &bull; v12carfe.co.uk</strong></span>
+      </div>
+      <div class="top-bar-social">
+        <span>Connect:</span>
+        <a href="#instagram">Instagram @v12carfe</a>
+        <a href="#tiktok">TikTok</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sticky Navigation -->
+  <header class="main-header">
+    <div class="container nav-container">
+      <a href="index.html" class="brand-logo" aria-label="V12 Carfé Homepage">
+        <img src="assets/images/v12-emblem.svg" alt="V12 Emblem" class="brand-emblem-img">
+        <img src="assets/images/v12-wordmark.svg" alt="V12 Carfé" class="brand-wordmark-img">
+      </a>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="bradford.html" class="nav-link">Bradford Flagship</a></li>
+          <li><a href="supercars-diecast.html" class="nav-link">Supercars &amp; Diecast</a></li>
+          <li><a href="menu.html" class="nav-link" style="color: var(--orange-accent);">Menu (104 Items)</a></li>
+          <li><a href="franchise.html" class="nav-link">Franchise</a></li>
+          <li><a href="work-with-us.html" class="nav-link">Work With Us</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="work-with-us.html" class="btn btn-primary">Show an Interest</a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu Hero Banner -->
+  <section class="section-pad" style="background: radial-gradient(circle at 75% 35%, rgba(13, 78, 82, 0.85) 0%, var(--teal-deep) 75%); padding-top: 60px; padding-bottom: 60px;">
+    <div class="container" style="text-align: center; max-width: 860px;">
+      <span class="section-eyebrow">OFFICIAL CATALOGUE // HEADINGS ONLY</span>
+      <h1 class="section-title" style="font-size: clamp(34px, 4.8vw, 58px); margin-bottom: 16px;">
+        THE 104 <span style="color: var(--orange-accent);">V12 CARF&Eacute;</span> CREATIONS
+      </h1>
+      <p class="section-subtitle" style="max-width: 680px; margin: 0 auto 28px;">
+        11 automotive sections engineered for legendary flavour. Browse the complete item directory below, search by automotive code, or tune your speed using V12 Telemetry.
+      </p>
+      <div style="display: inline-flex; gap: 12px; align-items: center; background: rgba(18, 18, 18, 0.6); padding: 8px 18px; border-radius: 999px; border: 1px solid var(--teal-border); font-size: 13px; color: var(--stone-cream);">
+        <span style="color: var(--orange-accent); font-weight: 700;">📍 Collection &amp; Dining:</span> 174 Westgate, Bradford &bull; Open until 2:00 AM
+      </div>
+      <div style="margin-top: 32px; border-radius: 12px; overflow: hidden; border: 1px solid var(--teal-border); max-height: 280px; box-shadow: 0 16px 36px rgba(0,0,0,0.4);">
+        <img src="assets/images/desserts-coffee.jpg" alt="V12 Artisanal Desserts & Specialty Coffee" style="width: 100%; height: 100%; object-fit: cover;">
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive V12 Telemetry Speed Filter -->
+  <section class="section-pad telemetry-section" style="padding: 40px 0;">
+    <div class="container">
+      <div class="telemetry-dashboard" style="margin-bottom: 0;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <span class="section-eyebrow">V12 Flavour Telemetry</span>
+          <h3 style="font-family: var(--font-display); font-size: 22px; text-transform: uppercase;">
+            MATCH FOOD BY DRIVING SPEED &amp; RPM
+          </h3>
+        </div>
+        <div class="telemetry-modes-bar">
+          <button type="button" class="mode-btn active" data-speed="45">
+            <span>TOURING MODE</span>
+            <span class="mode-rpm">0 - 60 MPH • 2,500 RPM</span>
+          </button>
+          <button type="button" class="mode-btn" data-speed="110">
+            <span>TRACK MODE</span>
+            <span class="mode-rpm">60 - 140 MPH • 5,500 RPM</span>
+          </button>
+          <button type="button" class="mode-btn" data-speed="195">
+            <span>HYPERCAR REDLINE</span>
+            <span class="mode-rpm">140 - 220+ MPH • 8,500 RPM</span>
+          </button>
+        </div>
+        <div class="speed-slider-wrap">
+          <input type="range" class="speed-slider" id="speedSlider" min="0" max="220" value="45" step="1">
+          <div class="slider-markers">
+            <span>0 MPH (Cruising)</span>
+            <span>60 MPH</span>
+            <span>100 MPH</span>
+            <span>140 MPH</span>
+            <span>180 MPH</span>
+            <span>220+ MPH (Redline)</span>
+          </div>
+        </div>
+        <div class="telemetry-results-grid" id="telemetryResults" style="margin-top: 24px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 Menu Sections Directory (104 Items) -->
+  <section class="section-pad" style="background: var(--charcoal-black);">
+    <div class="container">
+      <div class="menu-controls">
+        <div class="menu-search-bar">
+          <span class="menu-search-icon">🔍</span>
+          <input type="text" class="menu-search-input" id="menuSearchInput" placeholder="Search by name or code (e.g. Ferrari, WFL-01, Kunafa, Biscoff, Chai)...">
+        </div>
+        <div class="category-filter-chips" id="categoryChips"></div>
+      </div>
+
+      <div class="menu-sections-wrapper" id="menuSectionsWrapper"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <img src="assets/images/v12-emblem.svg" alt="V12 Emblem" style="height: 48px;">
+            <img src="assets/images/v12-wordmark.svg" alt="V12 Carfé" style="height: 32px;">
+          </div>
+          <p>
+            V12 Carfé is the UK's first automotive dessert lounge, blending high-end supercar sales, scale diecast collecting, specialty coffee, and 104 precision desserts.
+          </p>
+          <p style="font-family: var(--font-telemetry); font-size: 12px; color: var(--orange-accent);">
+            GOOD COFFEE &bull; GREAT CARS &bull; BETTER PEOPLE
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>EXPLORE</h5>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="bradford.html">Bradford Flagship</a></li>
+            <li><a href="supercars-diecast.html">Supercars &amp; Diecast</a></li>
+            <li><a href="menu.html">Menu (104 Items)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>PARTNERSHIP</h5>
+          <ul>
+            <li><a href="franchise.html">Franchise Overview</a></li>
+            <li><a href="franchise.html#financials">Financial Blueprint</a></li>
+            <li><a href="work-with-us.html">Work With Us</a></li>
+            <li><a href="work-with-us.html">Pit Crew Careers</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>FLAGSHIP HUB</h5>
+          <div class="footer-hours-box">
+            <p><strong>174 Westgate, Bradford, BD1 2RN</strong></p>
+            <p>Mon - Thu: 5:00 PM – 2:00 AM</p>
+            <p>Fri - Sun: 3:00 PM – 2:00 AM</p>
+            <p style="margin-top: 10px;">
+              Email: <a href="mailto:hello@v12carfe.co.uk" style="color: var(--orange-accent);">hello@v12carfe.co.uk</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 V12 CARF&Eacute; LTD. All rights reserved. Registered in the United Kingdom.</p>
+        <p>Built for the Automotive &amp; Hospitality Enthusiast.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

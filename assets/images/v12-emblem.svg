@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" fill="none">
+  <!-- Outer Tachometer Tick Marks (Left Side) -->
+  <line x1="86" y1="110" x2="114" y2="118" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="82" y1="128" x2="110" y2="136" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="80" y1="148" x2="118" y2="154" stroke="#F26A21" stroke-width="5" stroke-linecap="round"/>
+  <line x1="102" y1="172" x2="124" y2="182" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="116" y1="192" x2="138" y2="202" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Outer Tachometer Tick Marks (Right Side) -->
+  <line x1="334" y1="110" x2="306" y2="118" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="338" y1="128" x2="310" y2="136" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="340" y1="148" x2="302" y2="154" stroke="#F26A21" stroke-width="5" stroke-linecap="round"/>
+  <line x1="318" y1="172" x2="296" y2="182" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="304" y1="192" x2="282" y2="202" stroke="#F6F1E8" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Main V Chevron with Stylized Serifs -->
+  <path d="M 108 82 L 158 82 L 210 196 L 262 82 L 312 82 L 234 232 C 228 244 218 250 210 250 C 202 250 192 244 186 232 Z" fill="#121212" stroke="#B9BDC2" stroke-width="2"/>
+  
+  <!-- Inner Dynamic Number 12 -->
+  <g fill="#F6F1E8">
+    <!-- Number 1 -->
+    <path d="M 166 102 L 182 102 L 182 176 L 164 176 L 164 118 L 150 124 L 150 108 Z"/>
+    <!-- Number 2 with Racing Curve -->
+    <path d="M 198 102 L 250 102 C 258 102 264 108 264 116 C 264 126 256 134 246 142 L 214 162 L 266 162 L 266 176 L 196 176 L 196 164 L 236 132 C 244 126 248 122 248 116 C 248 114 246 112 242 112 L 198 112 Z"/>
+  </g>
+
+  <!-- Orange Apex Triangle Pointer -->
+  <polygon points="202,204 218,204 210,220" fill="#F26A21"/>
+</svg>
