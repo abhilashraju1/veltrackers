@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "workspaces": [
     "apps/web",
+    "apps/admin",
     "apps/api"
   ],
   "scripts": {
@@ -11,10 +12,14 @@
     "d1:migrate:remote": "npm --workspace=apps/api run d1:migrate:remote",
     "dev:api": "npm --workspace=apps/api run dev",
     "dev:web": "npm --workspace=apps/web run dev",
+    "dev:admin": "npm --workspace=apps/admin run dev",
     "build:api": "npm --workspace=apps/api run build",
     "build:web": "npm --workspace=apps/web run build:cf",
+    "build:admin": "npm --workspace=apps/admin run build:cf",
     "preview:web": "npm --workspace=apps/web run preview:cf",
+    "preview:admin": "npm --workspace=apps/admin run preview:cf",
     "deploy:api": "npm --workspace=apps/api run deploy",
-    "deploy:web": "npm --workspace=apps/web run deploy"
+    "deploy:web": "npm --workspace=apps/web run deploy",
+    "deploy:admin": "npm --workspace=apps/admin run deploy"
   }
 }

@@ -14,8 +14,8 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
   const saving = product.wasPrice && product.wasPrice > product.sellPrice ? product.wasPrice - product.sellPrice : 0;
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-lg transition-all flex flex-col overflow-hidden">
-      <Link href={`/products/${product.slug}`} className="relative block bg-slate-50/80 p-4 border-b border-slate-100">
+    <div className="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden">
+      <Link href={`/products/${product.slug}`} className="relative block bg-gradient-to-b from-slate-50 to-white p-4 border-b border-slate-100">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
             {product.brand}
@@ -84,7 +84,7 @@ export function ProductCard({ product, onOrderClick }: ProductCardProps) {
               {product.wasPrice && product.wasPrice > product.sellPrice && (
                 <span className="text-xs text-slate-400 line-through mr-1.5">£{product.wasPrice}</span>
               )}
-              <span className="text-xl font-extrabold text-slate-900">£{product.sellPrice}</span>
+              <span className="text-xl font-extrabold text-slate-900 tabular-nums">£{product.sellPrice}</span>
               <span className="text-[11px] text-slate-500 ml-1">inc VAT</span>
             </div>
             <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded truncate max-w-[140px]">

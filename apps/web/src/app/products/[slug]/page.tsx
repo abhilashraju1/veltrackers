@@ -1,18 +1,32 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { API_BASE, Product } from '@/lib/api';
 import { ProductDetailInteractive } from '@/components/ProductDetailInteractive';
+import { ProductDetailFallback } from '@/components/ProductDetailFallback';
+
+const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
+  'autowatch-ghost-ii-immobiliser-installed': 'tracker-s5-plus-and-ghost-immobiliser',
+  'can-phantom-immobiliser-installed': 's5-ghost-x-series-immobiliser',
+};
 
 async function getProduct(slug: string): Promise<Product | null> {
-  try {
-    const res = await fetch(`${API_BASE}/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
+  const urls = [
+    `${API_BASE}/products/${encodeURIComponent(slug)}`,
+    ...(API_BASE.includes('localhost')
+      ? [`${API_BASE.replace('localhost', '127.0.0.1')}/products/${encodeURIComponent(slug)}`]
+      : []),
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) return res.json();
+    } catch {
+      // try next URL (e.g. IPv4 127.0.0.1 fallback on Windows SSR)
+    }
   }
+  return null;
 }
 
 export async function generateMetadata({
@@ -49,10 +63,13 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (LEGACY_SLUG_REDIRECTS[slug]) {
+    redirect(`/products/${LEGACY_SLUG_REDIRECTS[slug]}`);
+  }
   const product = await getProduct(slug);
 
   if (!product) {
-    notFound();
+    return <ProductDetailFallback slug={slug} />;
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3005';

@@ -32,8 +32,9 @@ export function Footer() {
           <h4 className="font-semibold text-slate-900 text-sm mb-3">Platform &amp; Compliance</h4>
           <ul className="space-y-2 text-sm">
             <li><Link href="/fleet-tracking" className="hover:text-blue-600">10-Truck Live Fleet Demo</Link></li>
+            <li><Link href="/track" className="hover:text-blue-600">Track My Booking</Link></li>
             <li><Link href="/certifications" className="hover:text-blue-600">GlobalMetrics Certificates</Link></li>
-            <li><Link href="/crm" className="hover:text-blue-600">CRM &amp; Operations Login</Link></li>
+            <li><Link href="/contact" className="hover:text-blue-600">Get a Quote / Book Fitting</Link></li>
           </ul>
         </div>
 

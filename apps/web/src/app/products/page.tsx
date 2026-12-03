@@ -65,8 +65,22 @@ function ProductsContent() {
   const q = searchParams.get('q') || '';
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [allBrands, setAllBrands] = useState<string[]>(BRANDS);
+  const [allCategories, setAllCategories] = useState<string[]>(CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  useEffect(() => {
+    apiFetch<{ items: Product[] }>('/products')
+      .then((res) => {
+        const bSet = Array.from(new Set(res.items.map((p) => p.brand).filter(Boolean))).sort();
+        const cSet = Array.from(new Set(res.items.map((p) => p.category).filter(Boolean))).sort();
+        if (bSet.length > 0) setAllBrands(['ALL', ...bSet]);
+        if (cSet.length > 0) setAllCategories(['ALL', ...cSet]);
+      })
+      .catch(() => {});
+  }, []);
 
   const updateFilter = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -112,25 +126,51 @@ function ProductsContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-slate-200">
+      <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-blue-950 text-white p-6 sm:p-8 shadow-sm flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{pageTitle}</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-300 mb-1">
+            VELTRACKERS Hardware &amp; Fitting Catalogue
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold">{pageTitle}</h1>
+          <p className="text-xs sm:text-sm text-slate-300 mt-1.5">
             UK Next-Day Dispatch for Self-Install • 3-Day Mobile Fitting SLA for Thatcham S5/S7 &amp; Ghost-II
           </p>
         </div>
-        {q && (
-          <div className="text-xs bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg font-semibold">
-            Search: &ldquo;{q}&rdquo;{' '}
-            <button type="button" onClick={() => updateFilter('q', '')} className="ml-1 underline">
-              Clear
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <input
+            value={q}
+            onChange={(e) => updateFilter('q', e.target.value)}
+            placeholder="Search trackers, SKU, Ghost..."
+            className="lg:hidden flex-1 sm:w-64 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-white placeholder:text-slate-400 text-xs focus:ring-2 focus:ring-blue-400 outline-none"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => updateFilter('q', '')}
+              className="text-xs bg-blue-500/20 border border-blue-400/30 text-blue-200 px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-500/30"
+            >
+              Clear &ldquo;{q}&rdquo;
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
-        <aside className="lg:col-span-3 space-y-6">
+        <div className="lg:hidden">
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters((v) => !v)}
+            className="w-full inline-flex items-center justify-between px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Filter className="w-4 h-4 text-blue-600" />
+              {showMobileFilters ? 'Hide Filters' : 'Filter by Install, Brand & Vehicle'}
+            </span>
+            <span className="text-xs text-blue-600">{showMobileFilters ? 'Close' : 'Open'}</span>
+          </button>
+        </div>
+
+        <aside className={`lg:col-span-3 space-y-6 ${showMobileFilters ? 'block' : 'hidden lg:block'}`}>
           <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-bold text-sm text-slate-900">
@@ -178,9 +218,9 @@ function ProductsContent() {
                 onChange={(e) => updateFilter('brand', e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
               >
-                {BRANDS.map((b) => (
+                {allBrands.map((b) => (
                   <option key={b} value={b}>
-                    {b === 'ALL' ? 'All Brands (10)' : b}
+                    {b === 'ALL' ? `All Brands (${allBrands.length - 1})` : b}
                   </option>
                 ))}
               </select>
@@ -193,7 +233,7 @@ function ProductsContent() {
                 onChange={(e) => updateFilter('category', e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
               >
-                {CATEGORIES.map((c) => (
+                {allCategories.map((c) => (
                   <option key={c} value={c}>
                     {c === 'ALL' ? 'All Categories' : c}
                   </option>
@@ -248,9 +288,11 @@ function ProductsContent() {
 
         <div className="lg:col-span-9">
           <div className="flex items-center justify-between mb-4 text-sm text-slate-600">
-            <span>
-              Showing <strong className="text-slate-900">{products.length}</strong> results
-            </span>
+            {!loading && (
+              <span>
+                Showing <strong className="text-slate-900">{products.length}</strong> results
+              </span>
+            )}
           </div>
 
           {loading ? (

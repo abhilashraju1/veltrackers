@@ -4,11 +4,105 @@ import { cors } from 'hono/cors';
 
 type Bindings = {
   DB: D1Database;
+  ALLOWED_ORIGINS?: string;
+  AUTH_SECRET?: string;
 };
 
 const app = new OpenAPIHono<{ Bindings: Bindings }>();
 
-app.use('*', cors({ origin: '*', credentials: true }));
+app.use('*', async (c, next) => {
+  const allowed = c.env.ALLOWED_ORIGINS
+    ? c.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
+    : ['*'];
+  const corsMiddleware = cors({
+    origin: (origin) => {
+      if (allowed.includes('*')) return origin || '*';
+      return allowed.includes(origin) ? origin : allowed[0];
+    },
+    credentials: true,
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  });
+  return corsMiddleware(c, next);
+});
+
+const DEFAULT_AUTH_SECRET = 'veltrackers-dev-secret-change-in-prod';
+
+function toBase64Url(bytes: Uint8Array): string {
+  let str = '';
+  for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(input: string): Uint8Array {
+  const pad = input.length % 4 === 0 ? '' : '='.repeat(4 - (input.length % 4));
+  const b64 = input.replace(/-/g, '+').replace(/_/g, '/') + pad;
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function signAdminToken(user: { id: string; email: string; role: string }, secret?: string): Promise<string> {
+  const payload = JSON.stringify({ id: user.id, email: user.email, role: user.role, exp: Date.now() + 7 * 86400 * 1000 });
+  const encoded = toBase64Url(new TextEncoder().encode(payload));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret || DEFAULT_AUTH_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded));
+  return `${encoded}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+async function verifyAdminToken(authHeader: string | undefined, secret?: string): Promise<{ id: string; email: string; role: string } | null> {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, sigB64] = parts;
+  try {
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret || DEFAULT_AUTH_SECRET),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    );
+    const valid = await crypto.subtle.verify('HMAC', key, fromBase64Url(sigB64), new TextEncoder().encode(encoded));
+    if (!valid) return null;
+    const payload = JSON.parse(new TextDecoder().decode(fromBase64Url(encoded)));
+    if (!payload.exp || Date.now() > payload.exp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+// Protect admin & CRM routes
+app.use('/api/*', async (c, next) => {
+  const path = c.req.path;
+  const method = c.req.method;
+  if (method === 'OPTIONS') return next();
+
+  const isAdminRoute =
+    path.startsWith('/api/crm/') ||
+    (path.startsWith('/api/products') && method !== 'GET') ||
+    (path.startsWith('/api/enquiries/') && path.endsWith('/accept')) ||
+    path.startsWith('/api/quotations/') ||
+    path.startsWith('/api/installations/') ||
+    path.startsWith('/api/follow-ups/');
+
+  if (isAdminRoute) {
+    const admin = await verifyAdminToken(c.req.header('Authorization'), c.env.AUTH_SECRET);
+    if (!admin) {
+      return c.json({ message: 'Unauthorized: Admin authentication required' }, 401);
+    }
+  }
+  return next();
+});
 
 function mapProductRow(row: any) {
   const qtyOnHand = Number(row.qty_on_hand ?? (row.in_stock ? 12 : 0));
@@ -120,7 +214,8 @@ app.openapi(
 
     if (!user) return c.json({ message: 'Invalid email or password' }, 401);
     await addAudit(c.env.DB, user.email, 'LOGIN', 'User', `Role ${user.role} signed in`);
-    return c.json({ token: `vlt-jwt-${user.id}-${Date.now()}`, user }, 200);
+    const token = await signAdminToken(user, c.env.AUTH_SECRET);
+    return c.json({ token, user }, 200);
   },
 );
 
@@ -148,7 +243,10 @@ app.openapi(
     const { install, brand, category, cert, inStock, make, q, includeDraft } = c.req.valid('query');
     const res = await c.env.DB.prepare('SELECT * FROM products').all();
     let all = (res.results || []).map(mapProductRow);
-    if (includeDraft !== 'true') {
+    const allowDrafts =
+      includeDraft === 'true' &&
+      Boolean(await verifyAdminToken(c.req.header('Authorization'), c.env.AUTH_SECRET));
+    if (!allowDrafts) {
       all = all.filter((p) => p.status === 'ACTIVE');
     }
 
@@ -226,6 +324,7 @@ app.openapi(
               inStock: z.boolean().optional(),
               subscriptionPlan: z.string().optional(),
               summary: z.string().optional(),
+              imageUrl: z.string().optional(),
             }),
           },
         },
@@ -283,8 +382,8 @@ app.openapi(
           compatibleMakes: ['All Vehicles'],
         }),
         JSON.stringify([`${b.name} Unit`, 'Pre-Installed SIM', 'VELTRACKERS Warranty']),
-        JSON.stringify(['/images/products/magnetic-pod.png']),
-        '/images/products/magnetic-pod.png',
+        JSON.stringify([b.imageUrl || '/images/products/magnetic-pod.png']),
+        b.imageUrl || '/images/products/magnetic-pod.png',
       )
       .run();
 
@@ -317,6 +416,7 @@ app.openapi(
               sellPrice: z.number().positive().optional(),
               wasPrice: z.number().nullable().optional(),
               summary: z.string().optional(),
+              imageUrl: z.string().optional(),
             }),
           },
         },
@@ -346,7 +446,8 @@ app.openapi(
         fitting_minutes = COALESCE(?, fitting_minutes),
         sell_price = COALESCE(?, sell_price),
         was_price = ?,
-        summary = COALESCE(?, summary)
+        summary = COALESCE(?, summary),
+        image_url = COALESCE(?, image_url)
       WHERE id = ?`,
     )
       .bind(
@@ -362,6 +463,7 @@ app.openapi(
         b.sellPrice ?? null,
         b.wasPrice !== undefined ? b.wasPrice : row.was_price,
         b.summary ?? null,
+        b.imageUrl ?? null,
         id,
       )
       .run();
@@ -664,7 +766,13 @@ app.openapi(
       .bind(job.customer_name)
       .first()) as any;
 
-    const invId = `INV-${Date.now().toString().slice(-5)}`;
+    const existingInv = booking
+      ? ((await c.env.DB.prepare('SELECT id FROM invoices WHERE booking_id = ? OR quote_id = ? LIMIT 1')
+          .bind(booking.id, booking.quote_id)
+          .first()) as any)
+      : null;
+
+    const invId = existingInv?.id || `INV-${Date.now().toString().slice(-5)}`;
     const quote = booking
       ? ((await c.env.DB.prepare('SELECT * FROM quotations WHERE id = ?').bind(booking.quote_id).first()) as any)
       : null;
@@ -673,25 +781,27 @@ app.openapi(
     const vat = Number((total - subtotal).toFixed(2));
     const custEmail = booking?.customer_email || 'customer@veltrackers.co.uk';
 
-    await c.env.DB.prepare(
-      `INSERT INTO invoices (id, booking_id, quote_id, customer_name, customer_email, product_name, vehicle_reg, subtotal, vat, total, status, issued_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-      .bind(
-        invId,
-        booking?.id || id,
-        quote?.id || id,
-        job.customer_name,
-        custEmail,
-        job.product_name,
-        job.vehicle_reg,
-        subtotal,
-        vat,
-        total,
-        'PAID',
-        new Date().toISOString(),
+    if (!existingInv) {
+      await c.env.DB.prepare(
+        `INSERT INTO invoices (id, booking_id, quote_id, customer_name, customer_email, product_name, vehicle_reg, subtotal, vat, total, status, issued_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run();
+        .bind(
+          invId,
+          booking?.id || id,
+          quote?.id || id,
+          job.customer_name,
+          custEmail,
+          job.product_name,
+          job.vehicle_reg,
+          subtotal,
+          vat,
+          total,
+          'PAID',
+          new Date().toISOString(),
+        )
+        .run();
+    }
 
     if (booking) {
       await c.env.DB.prepare("UPDATE bookings SET status = 'COMPLETED' WHERE id = ?").bind(booking.id).run();
@@ -761,6 +871,49 @@ app.openapi(
 
     await addAudit(c.env.DB, 'payments', 'CONFIRM_PAYMENT', 'Invoice', `${invId} paid for ${quoteId}`);
     return c.json({ paid: true, quoteId, invoiceId: invId }, 200);
+  },
+);
+
+app.openapi(
+  createRoute({
+    method: 'get',
+    path: '/api/bookings/{id}',
+    tags: ['Booking & Availability'],
+    summary: 'Public booking status lookup',
+    request: { params: z.object({ id: z.string() }) },
+    responses: { 200: { description: 'Booking status' }, 404: { description: 'Not found' } },
+  }),
+  async (c) => {
+    const { id } = c.req.valid('param');
+    const booking = (await c.env.DB.prepare('SELECT * FROM bookings WHERE id = ?').bind(id.trim()).first()) as any;
+    if (!booking) return c.json({ message: 'Booking not found' }, 404);
+
+    const job = (await c.env.DB.prepare('SELECT id, installer, status, sla_due FROM installations WHERE customer_name = ? ORDER BY rowid DESC LIMIT 1')
+      .bind(booking.customer_name)
+      .first()) as any;
+    const quote = booking.quote_id
+      ? ((await c.env.DB.prepare('SELECT id, total, status FROM quotations WHERE id = ?').bind(booking.quote_id).first()) as any)
+      : null;
+    const invoice = (await c.env.DB.prepare('SELECT id, status, total FROM invoices WHERE booking_id = ? OR quote_id = ? ORDER BY issued_at DESC LIMIT 1')
+      .bind(booking.id, booking.quote_id || '')
+      .first()) as any;
+
+    return c.json({
+      bookingId: booking.id,
+      customerName: booking.customer_name,
+      productName: booking.product_name,
+      vehicleReg: booking.vehicle_reg,
+      slotDate: booking.slot_date,
+      slotTime: booking.slot_time,
+      status: booking.status,
+      installer: job?.installer || null,
+      installStatus: job?.status || 'NEW',
+      slaDue: job?.sla_due || null,
+      quoteId: quote?.id || booking.quote_id || null,
+      quoteStatus: quote?.status || null,
+      total: quote?.total ?? null,
+      invoiceId: invoice?.id || null,
+    });
   },
 );
 

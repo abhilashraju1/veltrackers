@@ -85,7 +85,7 @@ export function FleetLiveMap({
               : 'Anonymized public demo • Real customer reg plates & IMEIs require CRM login'}
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
             Moving: {stats.movingCount}
           </span>
@@ -106,8 +106,8 @@ export function FleetLiveMap({
         </div>
       </div>
 
-      <div className={`grid grid-cols-1 ${compact ? 'lg:grid-cols-12' : 'lg:grid-cols-12'}`}>
-        <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200">
+      <div className="grid grid-cols-1 lg:grid-cols-12 min-w-0">
+        <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 min-w-0">
           <LeafletMapCanvas
             trucks={trucks}
             selectedId={selected?.id || null}

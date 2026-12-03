@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShieldCheck, LayoutDashboard, Phone, Menu, X, Search, ChevronDown } from 'lucide-react';
+import { ShieldCheck, Phone, Menu, X, Search, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { apiFetch, Product } from '@/lib/api';
 
 const MEGA_BRANDS = [
   'ScorpionTrack',
@@ -40,8 +41,8 @@ const SIMPLE_GROUPS = [
     label: 'Immobilisers',
     href: '/products?category=Ghost+Immobiliser',
     items: [
-      { label: 'Autowatch Ghost-II (Fitted)', desc: 'CAN-bus stealth PIN, zero RF signal', href: '/products/autowatch-ghost-ii-immobiliser-installed' },
-      { label: 'CAN-PHANTOM Authorised', desc: 'Bradford BD9 & West Yorkshire fitting', href: '/products/can-phantom-immobiliser-installed' },
+      { label: 'TRACKER S5 + Ghost Immobiliser', desc: 'Autowatch CAN-bus stealth PIN + S5', href: '/products/tracker-s5-plus-and-ghost-immobiliser' },
+      { label: 'Scorpion X-Series + S5 Bundle', desc: 'Bradford BD9 & UK nationwide fitting', href: '/products/s5-ghost-x-series-immobiliser' },
       { label: 'VehicleSecure Faraday & Locks', desc: 'Relay shields & OBD blockers', href: '/products?brand=VehicleSecure' },
     ],
   },
@@ -50,7 +51,7 @@ const SIMPLE_GROUPS = [
     href: '/fleet-tracking',
     items: [
       { label: '10-Truck Live Demo', desc: 'Interactive M62/M1 haulage map', href: '/fleet-tracking' },
-      { label: 'HGV & Fleet Hardware', desc: '24V/12V gateways & OBD-II fleet units', href: '/products?category=Fleet+%26+Haulage' },
+      { label: 'HGV & Fleet Hardware', desc: '24V/12V gateways & OBD-II fleet units', href: '/products?q=Fleet' },
     ],
   },
   {
@@ -67,6 +68,7 @@ const SIMPLE_GROUPS = [
     label: 'Trust & Support',
     href: '/certifications',
     items: [
+      { label: 'Track My Booking', desc: 'Check fitting slot, engineer & invoice', href: '/track' },
       { label: 'GlobalMetrics Certificates', desc: 'Thatcham, TASSA & UKCA compliance', href: '/certifications' },
       { label: 'About & Bradford BD9', desc: 'Highfield Garage & 3-day mobile SLA', href: '/about' },
       { label: 'Contact & Get a Quote', desc: 'WhatsApp 07845 991999 or web enquiry', href: '/contact' },
@@ -80,6 +82,26 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [quickQuery, setQuickQuery] = useState('');
+  const [navProducts, setNavProducts] = useState<Product[]>([]);
+  const [navCounts, setNavCounts] = useState({ total: 0, without: 0, with: 0 });
+
+  useEffect(() => {
+    apiFetch<{ total: number; withoutInstallCount: number; withInstallCount: number; items: Product[] }>('/products')
+      .then((res) => {
+        setNavProducts(res.items || []);
+        setNavCounts({
+          total: res.total || res.items?.length || 0,
+          without: res.withoutInstallCount || 0,
+          with: res.withInstallCount || 0,
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  const liveBrands = Array.from(new Set(navProducts.map((p) => p.brand).filter(Boolean))).sort();
+  const liveCategories = Array.from(new Set(navProducts.map((p) => p.category).filter(Boolean))).sort();
+  const featuredSelfInstall = navProducts.filter((p) => !p.installRequired).slice(0, 4);
+  const featuredFitted = navProducts.filter((p) => p.installRequired).slice(0, 4);
 
   useEffect(() => {
     setActiveMenu(null);
@@ -147,12 +169,20 @@ export function Navbar() {
                   <div className="space-y-5">
                     <div>
                       <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                        Magnetic GPS Trackers
+                        Categories (Live)
                       </h4>
                       <ul className="space-y-1.5 text-xs text-slate-600">
-                        <li><Link href="/products?category=Magnetic+GPS" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">All Magnetic GPS Trackers</Link></li>
-                        <li><Link href="/products/the-micro-magnetic-4-covert-car-asset-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-slate-900">THE MICRO MAGNETIC 4</Link></li>
-                        <li><Link href="/products/trackershop-pro-pod-5-magnetic-gps" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Pro Pod 5 Magnetic GPS</Link></li>
+                        {liveCategories.map((cat) => (
+                          <li key={cat}>
+                            <Link
+                              href={`/products?category=${encodeURIComponent(cat)}`}
+                              onClick={() => setActiveMenu(null)}
+                              className="hover:text-blue-600 font-medium"
+                            >
+                              {cat}
+                            </Link>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                     <div>
@@ -160,7 +190,7 @@ export function Navbar() {
                         Brands
                       </h4>
                       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                        {MEGA_BRANDS.map((b) => (
+                        {(liveBrands.length > 0 ? liveBrands : MEGA_BRANDS).map((b) => (
                           <Link
                             key={b}
                             href={`/products?brand=${encodeURIComponent(b)}`}
@@ -177,35 +207,42 @@ export function Navbar() {
                   <div className="pl-6 space-y-5">
                     <div>
                       <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                        Personal GPS Trackers
+                        Self-Install Trackers
                       </h4>
                       <ul className="space-y-1.5 text-xs text-slate-600">
-                        <li><Link href="/products?category=Personal+GPS" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">All Personal GPS Trackers</Link></li>
-                        <li><Link href="/products/trackershop-dementia-gps-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Dementia Trackers</Link></li>
-                        <li><Link href="/products/trackershop-kids-gps-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Kids GPS Trackers</Link></li>
-                        <li><Link href="/products/trackershop-lone-worker-gps-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Lone Worker Trackers</Link></li>
-                        <li><Link href="/products/trackershop-leaflet-distribution-gps-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Leaflet Distribution Trackers</Link></li>
-                      </ul>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                        Accessories
-                      </h4>
-                      <ul className="space-y-1.5 text-xs text-slate-600">
-                        <li><Link href="/products?category=Topup+Credits" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">GPS Tracker Topup Credits</Link></li>
+                        <li>
+                          <Link href="/products?install=without" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-emerald-700">
+                            All Self-Install {navCounts.without ? `(${navCounts.without})` : ''}
+                          </Link>
+                        </li>
+                        {featuredSelfInstall.map((p) => (
+                          <li key={p.id}>
+                            <Link href={`/products/${p.slug}`} onClick={() => setActiveMenu(null)} className="hover:text-blue-600 block truncate">
+                              {p.name}
+                            </Link>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   </div>
 
                   <div className="pl-6">
                     <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                      Vehicle &amp; Asset Trackers
+                      Fitted Security &amp; Fleet
                     </h4>
                     <ul className="space-y-2 text-xs text-slate-600">
-                      <li><Link href="/products?install=without" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-emerald-700">Without Installation (34+)</Link></li>
-                      <li><Link href="/products?install=with" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-indigo-700">With Installation (14 Fitted)</Link></li>
-                      <li><Link href="/products/trackershop-electric-vehicle-ev-gps-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Electric Vehicle (EV) Trackers</Link></li>
-                      <li><Link href="/products/trackershop-vessel-boat-marine-gps-tracker" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Vessel and Boat Trackers</Link></li>
+                      <li>
+                        <Link href="/products?install=with" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-indigo-700">
+                          All Fitted Systems {navCounts.with ? `(${navCounts.with})` : ''}
+                        </Link>
+                      </li>
+                      {featuredFitted.map((p) => (
+                        <li key={p.id}>
+                          <Link href={`/products/${p.slug}`} onClick={() => setActiveMenu(null)} className="hover:text-blue-600 block truncate">
+                            {p.name}
+                          </Link>
+                        </li>
+                      ))}
                       <li><Link href="/vehicles/motorhomes" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Motorhome &amp; Caravan Trackers</Link></li>
                       <li><Link href="/vehicles/plant-machinery" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Plant, Van &amp; Trailer Trackers</Link></li>
                     </ul>
@@ -239,7 +276,7 @@ export function Navbar() {
                     onClick={() => setActiveMenu(null)}
                     className="font-semibold text-blue-600 hover:underline"
                   >
-                    View All 48 Trackers →
+                    View All {navCounts.total ? `${navCounts.total} ` : ''}Trackers →
                   </Link>
                 </div>
               </div>
@@ -285,13 +322,6 @@ export function Navbar() {
               className="w-48 xl:w-56 pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
             />
           </form>
-          <Link
-            href="/crm"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 whitespace-nowrap shadow-sm"
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" />
-            CRM Portal
-          </Link>
         </div>
 
         <button
@@ -306,20 +336,29 @@ export function Navbar() {
 
       {open && (
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 max-h-[80vh] overflow-y-auto">
+          <form onSubmit={handleQuickSearch} className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              placeholder="Search trackers, S5, Ghost..."
+              className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+          </form>
           <Link href="/products" onClick={() => setOpen(false)} className="block py-1.5 text-sm font-bold text-blue-600">
-            All Trackers (48)
+            All Trackers
           </Link>
           <Link href="/products?install=without" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
-            Without Installation (34+)
+            Without Installation
           </Link>
-          <Link href="/products?category=Personal+GPS" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
-            Personal GPS (Dementia / Kids / Lone Worker)
+          <Link href="/products?category=Asset+%26+Plant" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
+            Asset &amp; Portable GPS
           </Link>
           <Link href="/fleet-tracking" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
             10-Truck Live Fleet
           </Link>
-          <Link href="/crm" onClick={() => setOpen(false)} className="block w-full text-center py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold">
-            CRM Portal
+          <Link href="/track" onClick={() => setOpen(false)} className="block py-1.5 text-sm font-semibold text-blue-600">
+            Track My Booking
           </Link>
         </div>
       )}

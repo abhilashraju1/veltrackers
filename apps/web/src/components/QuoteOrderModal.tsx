@@ -44,7 +44,7 @@ export function QuoteOrderModal({ isOpen, onClose, product }: QuoteOrderModalPro
   const [email, setEmail] = useState('');
   const [postcode, setPostcode] = useState('BD9 4JB');
   const [vehicleReg, setVehicleReg] = useState('');
-  const [channel, setChannel] = useState<'WHATSAPP' | 'WEBSITE' | 'EMAIL' | 'PHONE'>('WHATSAPP');
+  const [channel, setChannel] = useState<'WHATSAPP' | 'WEBSITE' | 'EMAIL' | 'PHONE'>('WEBSITE');
   const [slotDate, setSlotDate] = useState<string>(getDefaultDate);
   const [slotTime, setSlotTime] = useState<string>('09:00');
   const [message, setMessage] = useState('');

@@ -66,7 +66,8 @@ export default function InvoiceDetailPage() {
                   <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">VELTRACKERS</h1>
                   <p className="text-xs text-slate-500 mt-1">
                     Thatcham-Approved Vehicle Security &amp; Fleet Telematics<br />
-                    Bradford, West Yorkshire, BD9 4JB · UK
+                    Bradford, West Yorkshire, BD9 4JB · UK<br />
+                    UK VAT Reg: GB 418 9204 71
                   </p>
                 </div>
                 <div className="text-right shrink-0">
