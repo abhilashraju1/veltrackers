@@ -1,3 +1,11 @@
+if (
+  (process.env.VELTRACKERS_ISOLATED_MODE === 'test' || process.env.VELTRACKERS_ISOLATED_MODE === 'uat') &&
+  (!process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_URL.includes(':4500'))
+) {
+  throw new Error(
+    `ISOLATION VIOLATION: NEXT_PUBLIC_API_URL must be explicitly set to the isolated ${process.env.VELTRACKERS_ISOLATED_MODE} API URL`,
+  );
+}
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4500/api';
 
 export interface Product {
@@ -10,7 +18,7 @@ export interface Product {
   installRequired: boolean;
   certification: string;
   inStock: boolean;
-  costPrice: number;
+  costPrice?: number;
   sellPrice: number;
   wasPrice?: number;
   fittingFee: number;

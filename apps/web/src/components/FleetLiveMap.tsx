@@ -25,6 +25,7 @@ export function FleetLiveMap({
   const [selected, setSelected] = useState<TruckTelemetry | null>(null);
   const [stats, setStats] = useState({ totalTrucks: 10, movingCount: 8, idleCount: 1, stoppedCount: 1 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const loadTelemetry = async () => {
     try {
@@ -34,7 +35,8 @@ export function FleetLiveMap({
         idleCount: number;
         stoppedCount: number;
         trucks: TruckTelemetry[];
-      }>(`/fleet/telemetry?mode=${mode}`);
+      }>('/fleet/telemetry?mode=demo');
+      setError('');
       setTrucks(data.trucks);
       setStats({
         totalTrucks: data.totalTrucks,
@@ -47,7 +49,7 @@ export function FleetLiveMap({
         return data.trucks.find((t) => t.id === prev.id) || data.trucks[0] || null;
       });
     } catch {
-      // ignore transient poll errors
+      setError('Demonstration telemetry is temporarily unavailable.');
     } finally {
       setLoading(false);
     }
@@ -73,16 +75,14 @@ export function FleetLiveMap({
               }`}
             >
               <Radio className="w-3 h-3 animate-pulse" />
-              {mode === 'live' ? 'LIVE HARDWARE TELEMETRY' : 'INTERACTIVE PUBLIC DEMO'}
+              INTERACTIVE FLEET DEMONSTRATION
             </span>
             <h3 className="font-bold text-slate-900 text-sm sm:text-base">
               10-Truck Haulage &amp; Fleet Location
             </h3>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            {mode === 'live'
-              ? 'Authenticated CRM feed • Real IMEIs, route trails & POST /api/telemetry/ingest'
-              : 'Anonymized public demo • Real customer reg plates & IMEIs require CRM login'}
+            Simulated demonstration dataset • Live fleet vehicles require staff authentication
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -105,6 +105,15 @@ export function FleetLiveMap({
           </button>
         </div>
       </div>
+
+      {error && (
+        <div className="px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-800 flex items-center justify-between">
+          <span>{error}</span>
+          <button type="button" onClick={loadTelemetry} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 min-w-0">
         <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 min-w-0">

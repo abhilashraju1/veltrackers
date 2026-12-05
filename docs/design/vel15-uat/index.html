@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VEL.15G–I Owner UAT &amp; Visual Acceptance Gallery — VELTRACKERS</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #F8FAFC; color: #0B1220; }
+    header { background: #FFFFFF; border-bottom: 1px solid #E2E8F0; padding: 24px 32px; }
+    main { max-width: 1400px; margin: 0 auto; padding: 24px 32px 64px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 32px 0 12px; font-size: 18px; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; }
+    p { margin: 0; color: #475569; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .links a { background: #EFF6FF; color: #1D4ED8; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; margin-top: 16px; }
+    .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
+    .card img { width: 100%; height: auto; display: block; border-bottom: 1px solid #E2E8F0; }
+    .meta { padding: 12px 16px; font-size: 13px; color: #334155; }
+    .meta strong { display: block; color: #0B1220; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VEL.15G–VEL.15I Final Owner UAT &amp; Visual Acceptance Gallery</h1>
+    <p>Live isolated UAT captures across Desktop (1024–1920px), Tablet (768–1024px), Mobile (320–430px), Customer Portals, Admin/CRM, Inventory, Installations, Installer Mobile Workspace, and Fleet Control Centre.</p>
+    <div class="links">
+      <a href="../vel15/index.html">VEL.15 Gallery</a>
+      <a href="../vel14/index.html">VEL.14 Gallery</a>
+      <a href="../../VELTRACKERS_OWNER_MANUAL_TESTING_GUIDE.md">Owner Manual Testing Guide</a>
+      <a href="../../VELTRACKERS_UAT_DEFECT_REGISTER.md">UAT Defect Register</a>
+      <a href="../../VELTRACKERS_UAT_FINAL_ACCEPTANCE.md">UAT Final Acceptance</a>
+    </div>
+  </header>
+  <main>
+    <h2>1. Public Storefront &amp; Responsive Breakpoints (Desktop, Tablet, Mobile)</h2>
+    <div class="grid">
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/01-home-desktop-1440.png" alt="Home 1440" /><div class="meta"><strong>Homepage Desktop (1440×900)</strong>White-first hero, finder &amp; navigation</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/02-home-desktop-1920.png" alt="Home 1920" /><div class="meta"><strong>Homepage Wide Desktop (1920×1080)</strong>Full-width framing</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/03-home-desktop-1024.png" alt="Home 1024" /><div class="meta"><strong>Homepage Compact Desktop (1024×768)</strong>Desktop breakpoint</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/04-home-tablet-768.png" alt="Home Tablet 768" /><div class="meta"><strong>Homepage Tablet Portrait (768×1024)</strong>Tablet responsive layout</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/06-home-mobile-320.png" alt="Home Mobile 320" /><div class="meta"><strong>Homepage Mobile 320px (After UAT-DEF-02 Fix)</strong>Clean header badge without mid-word clipping</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/07-home-mobile-375.png" alt="Home Mobile 375" /><div class="meta"><strong>Homepage Mobile (375×812)</strong>iPhone viewport</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/08-home-mobile-430.png" alt="Home Mobile 430" /><div class="meta"><strong>Homepage Large Mobile (430×932)</strong>Large mobile viewport</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/19-mobile-nav-drawer-375.png" alt="Mobile Nav Drawer" /><div class="meta"><strong>Mobile Navigation Drawer (375×812)</strong>Interactive drawer open state</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/uat138-home-1440.png" alt="UAT 138 Home" /><div class="meta"><strong>138-Product Catalogue Homepage (1440×900)</strong>Live UAT with imported catalogue</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/uat138-products-1440.png" alt="UAT 138 Products" /><div class="meta"><strong>138-Product Catalogue Directory (1440×900)</strong>142 active listings (138 imported + 4 synthetic)</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/uat138-detail-fitted-1440.png" alt="UAT 138 Detail Fitted" /><div class="meta"><strong>Imported Fitted Product Detail (1440×900)</strong>Real product pricing, packages &amp; gallery</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/uat138-detail-self-1440.png" alt="UAT 138 Detail Self" /><div class="meta"><strong>Imported Self-Install Product Detail (1440×900)</strong>Real self-install hardware view</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/uat138-admin-inventory-1440.png" alt="UAT 138 Admin Inventory" /><div class="meta"><strong>Admin Inventory (138 Imported Products)</strong>Isolated UAT stock &amp; catalogue console</div></div>
+    </div>
+
+    <h2>2. Catalogue, Vehicle Categories, Product Details &amp; Support Pages</h2>
+    <div class="grid">
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/09-products-desktop-1440.png" alt="Products 1440" /><div class="meta"><strong>Product Catalogue (1440×900)</strong>Synthetic UAT catalogue &amp; filters</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/10-products-mobile-375.png" alt="Products Mobile" /><div class="meta"><strong>Product Catalogue Mobile (375×812)</strong>Single-column responsive cards</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/11-vehicle-category-1440.png" alt="Vehicle Category" /><div class="meta"><strong>Vehicle Category (/vehicles/luxury-suv)</strong>Vehicle-specific security recommendations</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/12-product-detail-fitted-1440.png" alt="Product Detail 1440" /><div class="meta"><strong>Fitted Product Detail (1440×900)</strong>Gallery, specs, packages &amp; booking entry</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/13-product-detail-mobile-375.png" alt="Product Detail Mobile" /><div class="meta"><strong>Product Detail Mobile (375×812)</strong>Sticky mobile actions &amp; pricing</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/14-fleet-demo-1440.png" alt="Fleet Demo" /><div class="meta"><strong>Public Fleet Demo (/fleet-tracking)</strong>Isolated 10-truck demonstration</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/15-certifications-1440.png" alt="Certifications" /><div class="meta"><strong>Certifications (/certifications)</strong>Thatcham, TASSA &amp; UKCA overview</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/16-contact-1440.png" alt="Contact" /><div class="meta"><strong>Contact &amp; General Enquiry (/contact)</strong>Validation &amp; quote intake</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/17-about-1440.png" alt="About" /><div class="meta"><strong>About Veltrackers (/about)</strong>Bradford BD9 workshop &amp; UK mobile fitting</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/18-not-found-1440.png" alt="Not Found" /><div class="meta"><strong>404 Not Found (/nonexistent-route-uat)</strong>Clean recovery navigation</div></div>
+    </div>
+
+    <h2>3. Customer End-to-End Portals &amp; Unauthorized Guard</h2>
+    <div class="grid">
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/20-customer-track-1440.png" alt="Customer Track" /><div class="meta"><strong>Customer Booking Track (1440×900)</strong>Token-scoped booking &amp; installation status</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/21-customer-track-mobile-375.png" alt="Customer Track Mobile" /><div class="meta"><strong>Customer Track Mobile (375×812)</strong>Responsive customer tracking</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/20b-customer-quote-1440.png" alt="Customer Quote" /><div class="meta"><strong>Customer Quotation (/quote/[id])</strong>Authoritative pricing &amp; acceptance state</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/32-customer-feedback-1440.png" alt="Customer Feedback" /><div class="meta"><strong>Customer Feedback (/feedback/[id])</strong>Post-installation feedback portal</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/22-customer-track-unauth-1440.png" alt="Customer Track Unauth" /><div class="meta"><strong>Unauthorized Token Rejection</strong>Invalid customer access token blocked cleanly</div></div>
+    </div>
+
+    <h2>4. Admin, CRM, Inventory, Installations, Installer Mobile &amp; Fleet Control Centre</h2>
+    <div class="grid">
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/23-admin-login-1440.png" alt="Admin Login" /><div class="meta"><strong>Admin Staff Sign-In (1440×900)</strong>Zero hardcoded credentials</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/24-admin-owner-dashboard-1440.png" alt="Owner Dashboard" /><div class="meta"><strong>OWNER_ADMIN Dashboard (1440×900)</strong>KPIs &amp; financial breakdown</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/25-admin-bookings-1440.png" alt="Admin Bookings" /><div class="meta"><strong>Bookings Operations (1440×900)</strong>Live UAT bookings table</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/26-admin-inventory-1440.png" alt="Admin Inventory" /><div class="meta"><strong>Inventory &amp; Stock Control (1440×900)</strong>Product directory &amp; stock levels</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/27-admin-installations-1440.png" alt="Admin Installations" /><div class="meta"><strong>Installations &amp; Scheduling (1440×900)</strong>Calendar &amp; engineer allocation</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/28-admin-fleet-1440.png" alt="Admin Fleet" /><div class="meta"><strong>Fleet Control Centre (1440×900)</strong>Live map, freshness &amp; masked IMEI</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/29-admin-fleet-mobile-375.png" alt="Admin Fleet Mobile" /><div class="meta"><strong>Fleet Control Centre Mobile (375×812)</strong>Responsive map &amp; vehicle controls</div></div>
+      <div class="card"><img src="../../../tests/screenshots/vel15-uat/30-installer-a-mobile-375.png" alt="Installer Mobile" /><div class="meta"><strong>INSTALLER_OWN Mobile Workspace (375×812)</strong>Scoped field job queue &amp; Start/Complete actions</div></div>
+    </div>
+  </main>
+</body>
+</html>

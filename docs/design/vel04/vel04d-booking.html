@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04D — Guided Booking &amp; Quotations | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+  <style>
+    .stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 18px 0; }
+    @media (max-width: 768px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+    .step-pill { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--vt-border); font-size: 12px; font-weight: 600; background: #fff; }
+    .step-pill.active { background: var(--vt-info-bg); border-color: var(--vt-blue-600); color: var(--vt-info); }
+    .step-pill.done { background: var(--vt-success-bg); border-color: #A7F3D0; color: var(--vt-success); }
+    .booking-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 24px; align-items: start; }
+    @media (max-width: 860px) { .booking-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04D MOCKUP — GUIDED 6-STEP BOOKING JOURNEY (SIMULATED LOCALLY • NO REAL BOOKING OR PAYMENT)</div>
+  <main class="vt-container" style="padding-top:24px;padding-bottom:48px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <h1>Guided Booking &amp; Quotation</h1>
+      <div style="display:flex;gap:8px;">
+        <button id="btn-fitted" class="vt-btn vt-btn-primary" type="button" onclick="setJourney('fitted')">Professionally Fitted</button>
+        <button id="btn-self" class="vt-btn vt-btn-secondary" type="button" onclick="setJourney('self')">Self-Install Order</button>
+      </div>
+    </div>
+
+    <div id="stepper" class="stepper"></div>
+
+    <div class="booking-grid">
+      <section class="vt-card">
+        <div id="step-error" style="display:none;background:var(--vt-danger-bg);color:var(--vt-danger);padding:12px;border-radius:10px;margin-bottom:14px;font-size:13px;font-weight:600;"></div>
+        <div id="step-body"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid var(--vt-border);">
+          <button id="prev-btn" class="vt-btn vt-btn-secondary" type="button" onclick="prevStep()">← Previous</button>
+          <button id="next-btn" class="vt-btn vt-btn-primary" type="button" onclick="nextStep()">Continue →</button>
+        </div>
+      </section>
+
+      <aside class="vt-card">
+        <h2 style="font-size:16px;margin-bottom:10px;">Simulated Summary</h2>
+        <p id="sum-product" style="font-size:14px;font-weight:600;margin:0;"></p>
+        <p id="sum-mode" style="font-size:12px;color:var(--vt-muted);margin:4px 0 12px;"></p>
+        <div style="border-top:1px solid var(--vt-border);padding-top:12px;display:flex;justify-content:space-between;">
+          <span>Total (inc. VAT)</span>
+          <strong id="sum-price" class="tabular"></strong>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--vt-warning);font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="oos-toggle" onchange="renderStep()" /> Simulate Out-of-Stock Enquiry Flow
+        </label>
+      </aside>
+    </div>
+  </main>
+
+  <script src="./shared.js"></script>
+  <script>
+    let journey = 'fitted';
+    let step = 1;
+    const state = { reg: 'BD23 KLP', postcode: 'BD9 4JB', slot: '09:00', name: 'Alex Morgan', email: 'alex@example.test', address: '14 Highfield Rd, Bradford' };
+    const labelsFitted = ['1. Vehicle & Product', '2. Package', '3. Location & Slot', '4. Customer Details', '5. Review & Pay', '6. Confirmed'];
+    const labelsSelf = ['1. Product & Package', '2. Customer Details', '3. Delivery Details', '4. Order Review', '5. Payment', '6. Confirmed'];
+
+    function setJourney(j) {
+      journey = j; step = 1;
+      document.getElementById('btn-fitted').className = j === 'fitted' ? 'vt-btn vt-btn-primary' : 'vt-btn vt-btn-secondary';
+      document.getElementById('btn-self').className = j === 'self' ? 'vt-btn vt-btn-primary' : 'vt-btn vt-btn-secondary';
+      renderStep();
+    }
+
+    function renderStep() {
+      const oos = document.getElementById('oos-toggle').checked;
+      const labels = journey === 'fitted' ? labelsFitted : labelsSelf;
+      document.getElementById('stepper').innerHTML = labels.map((l, i) =>
+        `<div class="step-pill ${i+1 < step ? 'done' : i+1 === step ? 'active' : ''}">${l}</div>`
+      ).join('');
+      document.getElementById('sum-product').textContent = journey === 'fitted' ? 'TRACKER S5 plus and Ghost Immobiliser' : 'ScorpionTrack Quantum Self-Fit GPS Tracker';
+      document.getElementById('sum-mode').textContent = oos ? 'Out-of-Stock Backorder Enquiry' : (journey === 'fitted' ? 'UK Mobile Fitting Included' : 'Next-Day Courier Dispatch');
+      document.getElementById('sum-price').textContent = journey === 'fitted' ? '£998.00' : '£189.00';
+
+      const body = document.getElementById('step-body');
+      if (oos) {
+        body.innerHTML = `<h2>Out-of-Stock Enquiry (Simulated)</h2><p style="font-size:13px;color:var(--vt-text-2);">Stock is unavailable. Submit an enquiry to receive a priority quote without reserving stock.</p><div class="vt-field"><label for="s-email">Customer Email</label><input id="s-email" class="vt-input" value="${state.email}" onchange="state.email=this.value"/></div>`;
+      } else if (step === 1) {
+        body.innerHTML = `<h2>${labels[0]}</h2><div class="vt-grid-2" style="margin-top:14px;"><div class="vt-field"><label for="s-reg">UK Vehicle Registration</label><input id="s-reg" class="vt-reg-input" value="${state.reg}" onchange="state.reg=this.value"/></div><div class="vt-field"><label for="s-pc">Postcode</label><input id="s-pc" class="vt-input font-mono" value="${state.postcode}" onchange="state.postcode=this.value"/></div></div>`;
+      } else if (step === 3 && journey === 'fitted') {
+        body.innerHTML = `<h2>Installation Location &amp; Slot</h2><p style="font-size:13px;color:var(--vt-muted);">Available simulated slots for ${state.postcode}:</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">${['09:00','11:30','14:00'].map(t => `<button type="button" class="vt-btn ${state.slot===t?'vt-btn-primary':'vt-btn-secondary'}" onclick="state.slot='${t}';renderStep()">${t}</button>`).join('')}</div>`;
+      } else if (step === 6) {
+        body.innerHTML = `<span class="vt-badge vt-badge-ok">SIMULATED CONFIRMATION</span><h2 style="margin-top:10px;">Booking DEMO-BK-8492 Confirmed</h2><p style="font-size:14px;color:var(--vt-text-2);">Next: <a href="./vel04e-tracking.html">Track your booking</a>.</p>`;
+      } else {
+        body.innerHTML = `<h2>${labels[step-1]}</h2><div class="vt-grid-2" style="margin-top:14px;"><div class="vt-field"><label for="s-name">Full Name</label><input id="s-name" class="vt-input" value="${state.name}" onchange="state.name=this.value"/></div><div class="vt-field"><label for="s-em">Email Address</label><input id="s-em" class="vt-input" value="${state.email}" onchange="state.email=this.value"/></div></div>`;
+      }
+      document.getElementById('prev-btn').disabled = step === 1;
+      document.getElementById('next-btn').style.display = step === 6 ? 'none' : 'inline-flex';
+    }
+    function prevStep() { if (step > 1) { step--; renderStep(); } }
+    function nextStep() {
+      const err = document.getElementById('step-error');
+      if (!state.email.includes('@')) { err.style.display = 'block'; err.textContent = 'Please enter a valid email address.'; return; }
+      err.style.display = 'none';
+      if (step < 6) { step++; renderStep(); }
+    }
+    renderStep();
+  </script>
+</body>
+</html>

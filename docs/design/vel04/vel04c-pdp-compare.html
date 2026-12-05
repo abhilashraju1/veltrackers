@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04C — Product Detail &amp; Comparison | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+  <style>
+    .pdp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 28px 0; align-items: start; }
+    @media (max-width: 860px) { .pdp-grid { grid-template-columns: 1fr; } }
+    .gallery-main { background: #fff; border: 1px solid var(--vt-border); border-radius: 16px; padding: 24px; text-align: center; cursor: zoom-in; }
+    .pkg-opt { border: 1px solid var(--vt-border-strong); border-radius: 12px; padding: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: #fff; }
+    .pkg-opt.selected { border-color: var(--vt-blue-600); background: var(--vt-info-bg); }
+    .sticky-mobile { display: none; position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--vt-border); padding: 12px 16px; justify-content: space-between; align-items: center; }
+    @media (max-width: 860px) { .sticky-mobile { display: flex; } }
+  </style>
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04C MOCKUP — PRODUCT DETAIL &amp; 3-PRODUCT COMPARISON (PACKAGE PRICING SYNC REQUIRES VEL.05)</div>
+  <main class="vt-container">
+    <div class="pdp-grid">
+      <div class="gallery-main" onclick="VelModal.open('zoom-modal')">
+        <img id="main-img" src="../../../apps/web/public/images/products/synced/tracker-s5-plus-and-ghost-immobiliser-1.webp" alt="TRACKER S5 plus and Ghost Immobiliser" style="max-height:300px;max-width:100%;object-fit:contain;" />
+        <p style="font-size:12px;color:var(--vt-muted);margin:10px 0 0;">Click image to zoom</p>
+      </div>
+
+      <div class="vt-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="vt-badge vt-badge-ok">TASSA Approved</span>
+          <span class="font-mono" style="font-size:12px;color:var(--vt-muted);">BDL-TNS5-GHOST3-15</span>
+        </div>
+        <h1 style="font-size:28px;margin-top:10px;">TRACKER S5 plus and Ghost Immobiliser</h1>
+        <p style="font-size:14px;color:var(--vt-text-2);margin-top:8px;">36-Month Warranty • No monthly fee • UK Mobile Fitting Included (75 mins).</p>
+
+        <div style="margin:18px 0;">
+          <div style="font-size:12px;font-weight:700;color:var(--vt-muted);text-transform:uppercase;margin-bottom:8px;">Select Existing Package</div>
+          <label class="pkg-opt selected" onclick="selectPkg(this, 998)">
+            <span><strong>Complete Bundle (UK Mobile Fitting)</strong><br><small style="color:var(--vt-muted);">Existing SKU Base Price</small></span>
+            <strong class="tabular">£998.00</strong>
+          </label>
+          <label class="pkg-opt" onclick="selectPkg(this, 1048)">
+            <span><strong>Bundle + Priority Next-Day Slot</strong><br><small style="color:var(--vt-muted);">Simulated Package Preview (VEL.05 Backend Sync)</small></span>
+            <strong class="tabular">£1,048.00</strong>
+          </label>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <span style="font-size:12px;color:var(--vt-muted);display:block;">Total inc. VAT</span>
+            <strong id="pdp-price" class="tabular" style="font-size:28px;">£998.00</strong>
+          </div>
+          <a href="./vel04d-booking.html" class="vt-btn vt-btn-primary">Book Installation →</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="compare" style="padding:24px 0 48px;">
+      <h2 style="margin-bottom:14px;">Side-by-Side Comparison (Up to 3 Existing Products)</h2>
+      <div class="vt-table-wrap">
+        <table class="vt-table">
+          <thead>
+            <tr><th>Specification</th><th>TRACKER S5 + Ghost</th><th>Scorpion DEFENDER S5</th><th>ScorpionTrack Quantum3</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Certification</strong></td><td>TASSA Approved</td><td>Thatcham S5 Approved</td><td>Thatcham S7 Approved</td></tr>
+            <tr><td><strong>Fitting</strong></td><td>UK Mobile Included</td><td>UK Mobile Included</td><td>UK Mobile Included</td></tr>
+            <tr><td><strong>Subscription</strong></td><td>No monthly fee</td><td>£9.99–£14.99/mo</td><td>£9.99–£14.99/mo</td></tr>
+            <tr><td><strong>Warranty</strong></td><td>36 Months</td><td>36 Months</td><td>36 Months</td></tr>
+            <tr><td><strong>Price</strong></td><td class="tabular"><strong>£998.00</strong></td><td class="tabular"><strong>£999.00</strong></td><td class="tabular"><strong>£249.00</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-mobile">
+    <strong id="mobile-price" class="tabular" style="font-size:18px;">£998.00</strong>
+    <a href="./vel04d-booking.html" class="vt-btn vt-btn-primary">Book Fitting</a>
+  </div>
+
+  <div id="zoom-modal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-label="Image Zoom">
+    <div class="vt-modal" style="max-width:680px;text-align:center;">
+      <img src="../../../apps/web/public/images/products/synced/tracker-s5-plus-and-ghost-immobiliser-1.webp" alt="Zoomed Product" style="max-width:100%;max-height:60vh;object-fit:contain;" />
+      <div style="margin-top:14px;"><button class="vt-btn vt-btn-secondary" type="button" onclick="VelModal.close()">Close (Esc)</button></div>
+    </div>
+  </div>
+
+  <script src="./shared.js"></script>
+  <script>
+    function selectPkg(el, price) {
+      document.querySelectorAll('.pkg-opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('pdp-price').textContent = `£${price.toFixed(2)}`;
+      document.getElementById('mobile-price').textContent = `£${price.toFixed(2)}`;
+    }
+  </script>
+</body>
+</html>

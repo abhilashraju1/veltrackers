@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELTRACKERS — VEL.03 Shared Component Library</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    .banner { background:#FFFBEB; border-bottom:1px solid #FDE68A; color:#92400E; font-size:12px; font-weight:600; padding:8px 20px; text-align:center; }
+    .header { background:var(--vt-navy-950); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .wrap { max-width:1200px; margin:0 auto; padding:24px 20px; display:grid; gap:24px; }
+    .section { background:#fff; border:1px solid var(--vt-border-subtle); border-radius:var(--vt-radius-lg); padding:24px; }
+    .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px; }
+    .btn { min-height:44px; padding:10px 18px; border-radius:var(--vt-radius-md); font-weight:600; font-size:14px; cursor:pointer; border:1px solid transparent; transition:all 150ms ease; }
+    .btn-primary { background:var(--vt-blue-600); color:#fff; }
+    .btn-primary:hover { background:var(--vt-blue-700); }
+    .btn-secondary { background:#fff; color:var(--vt-navy-950); border-color:var(--vt-border-strong); }
+    .btn-secondary:hover { background:var(--vt-bg-subtle); }
+    .btn-danger { background:var(--vt-danger); color:#fff; }
+    .btn:disabled { background:#E2E8F0; color:#64748B; border-color:#E2E8F0; cursor:not-allowed; }
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .badge-ok { background:var(--vt-success-bg); color:var(--vt-success); }
+    .badge-warn { background:var(--vt-warning-bg); color:var(--vt-warning); }
+    .badge-err { background:var(--vt-danger-bg); color:var(--vt-danger); }
+    .badge-info { background:var(--vt-info-bg); color:var(--vt-info); }
+    .stepper { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-top:16px; }
+    @media (max-width:768px) { .stepper { grid-template-columns:repeat(2, 1fr); } }
+    .step-box { padding:10px; border-radius:10px; border:1px solid var(--vt-border-subtle); font-size:12px; font-weight:600; }
+    .step-done { background:var(--vt-success-bg); border-color:#A7F3D0; color:var(--vt-success); }
+    .step-active { background:var(--vt-info-bg); border-color:var(--vt-blue-600); color:var(--vt-info); }
+    .skeleton { height:16px; border-radius:6px; background:linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%); background-size:200% 100%; animation:shimmer 1.5s infinite linear; }
+    @keyframes shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(11,18,32,0.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal-backdrop.open { display:flex; }
+    .modal-dialog { background:#fff; border-radius:var(--vt-radius-xl); max-width:460px; width:100%; padding:24px; box-shadow:0 20px 48px rgba(11,18,32,0.22); }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--vt-border-subtle); text-align:left; }
+    th.num, td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="banner">VEL.03 COMPONENT LIBRARY PROTOTYPE — ACCESSIBLE STATES &amp; TOKENS (NO LIVE API)</div>
+  <header class="header">
+    <strong class="font-display" style="font-size:17px;">VELTRACKERS Component Library</strong>
+    <a href="./index.html" style="color:#60A5FA;font-size:13px;font-weight:600;text-decoration:none;">← Back to Visual Concepts</a>
+  </header>
+
+  <main class="wrap">
+    <section class="section">
+      <h2>1. Buttons &amp; Interactive States</h2>
+      <div class="row">
+        <button class="btn btn-primary" type="button">Primary CTA</button>
+        <button class="btn btn-secondary" type="button">Secondary</button>
+        <button class="btn btn-danger" type="button" onclick="openModal()">Delete (Opens Confirm)</button>
+        <button class="btn btn-primary" type="button" disabled>Disabled</button>
+        <button class="btn btn-primary" type="button" aria-busy="true">Processing...</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. Status, Stock &amp; Certification Badges</h2>
+      <div class="row">
+        <span class="badge badge-ok">Thatcham S5 Approved</span>
+        <span class="badge badge-info">UK Mobile Fitting (90 mins)</span>
+        <span class="badge badge-warn">Low Stock: 2 Left</span>
+        <span class="badge badge-err">Slot Unavailable</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Guided 6-Step Booking Stepper</h2>
+      <div class="stepper">
+        <div class="step-box step-done">1. Vehicle &amp; Product</div>
+        <div class="step-box step-done">2. Package</div>
+        <div class="step-box step-active" aria-current="step">3. Location &amp; Slot</div>
+        <div class="step-box">4. Details</div>
+        <div class="step-box">5. Review &amp; Pay</div>
+        <div class="step-box">6. Confirmed</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Tabular Data Table &amp; Loading / Error States</h2>
+      <table>
+        <thead>
+          <tr><th>Booking ID</th><th>Product</th><th>Status</th><th class="num">Total (inc VAT)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="font-mono">DEMO-BK-01</td><td>Autowatch Ghost-II Immobiliser</td><td><span class="badge badge-ok">BOOKED</span></td><td class="num">£499.00</td></tr>
+          <tr><td class="font-mono">DEMO-BK-02</td><td>EV &amp; Haulage GPS Unit</td><td><span class="badge badge-info">ASSIGNED</span></td><td class="num">£219.00</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px;display:grid;gap:10px;">
+        <div class="skeleton" style="width:60%;"></div>
+        <div style="padding:12px;border-radius:10px;background:var(--vt-danger-bg);color:var(--vt-danger);font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+          <span>Telemetry feed disconnected (Demo Error State).</span>
+          <button class="btn btn-secondary" type="button" style="min-height:36px;padding:6px 12px;">Retry</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Accessible Confirmation Dialog -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <h3 id="modal-title">Confirm Product Deletion</h3>
+      <p style="font-size:14px;color:var(--vt-text-secondary);margin:10px 0 18px;">
+        This prevents accidental single-click deletion (DEF-U10). Prefer archiving to DRAFT when unsure.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="modal-cancel" class="btn btn-secondary" type="button" onclick="closeModal()">Cancel (Esc)</button>
+        <button class="btn btn-danger" type="button" onclick="closeModal()">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastFocus = null;
+    function openModal() {
+      lastFocus = document.activeElement;
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('open');
+      document.getElementById('modal-cancel').focus();
+    }
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      if (lastFocus) lastFocus.focus();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>

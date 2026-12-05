@@ -4,11 +4,83 @@
 
 :root {
   color-scheme: light;
+
+  /* Owner-Approved White-First Semantic Palette */
+  --vt-bg-primary: #ffffff;
+  --vt-bg-secondary: #f8fafc;
+  --vt-bg-subtle: #f1f5f9;
+
+  --vt-text-heading: #0b1220;
+  --vt-text-primary: #1e293b;
+  --vt-text-secondary: #64748b;
+
+  --vt-brand: #2563eb;
+  --vt-brand-hover: #1d4ed8;
+  --vt-brand-soft: #eff6ff;
+
+  --vt-success: #047857;
+  --vt-success-accent: #10b981;
+  --vt-border: #e2e8f0;
+  --vt-error: #b91c1c;
+  --vt-warning: #92400e;
+
+  --vt-font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --vt-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vt-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background-color: #ffffff;
-  color: #0f172a;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--vt-bg-primary);
+  color: var(--vt-text-primary);
+  font-family: var(--vt-font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--vt-font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: var(--vt-font-mono);
+}
+
+/* Accessible focus & skip-to-content */
+:focus-visible {
+  outline: 2px solid var(--vt-brand);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  background: var(--vt-text-heading);
+  color: #ffffff;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

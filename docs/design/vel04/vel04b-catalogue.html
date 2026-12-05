@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04B — Product Catalogue | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+  <style>
+    .cat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 24px 0; }
+    @media (max-width: 900px) { .cat-layout { grid-template-columns: 1fr; } .filter-sidebar { display: none; } }
+    .compare-tray { position: sticky; bottom: 12px; background: #0B1220; color: #fff; border-radius: 14px; padding: 12px 18px; display: none; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
+    .compare-tray.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04B MOCKUP — PRODUCT CATALOGUE (REPRESENTATIVE EXISTING PRODUCTS • SIMULATED FILTERS)</div>
+  <main class="vt-container">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;padding-top:24px;">
+      <div>
+        <h1>Vehicle Security &amp; Fleet Catalogue</h1>
+        <p style="color:var(--vt-muted);font-size:14px;margin:4px 0 0;">Showing representative sample of 138 preserved products.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="vt-btn vt-btn-secondary" type="button" onclick="setViewState('normal')">Normal</button>
+        <button class="vt-btn vt-btn-secondary" type="button" onclick="setViewState('loading')">Skeleton</button>
+        <button class="vt-btn vt-btn-secondary" type="button" onclick="setViewState('error')">Error State</button>
+      </div>
+    </div>
+
+    <div class="cat-layout">
+      <aside class="filter-sidebar vt-card" style="height:fit-content;">
+        <h2 style="font-size:16px;margin-bottom:14px;">Filters</h2>
+        <div class="vt-field" style="margin-bottom:14px;">
+          <label for="cat-search">Search Name or SKU</label>
+          <input id="cat-search" class="vt-input" placeholder="e.g. Ghost, S5, EV" oninput="renderCatalogue()" />
+        </div>
+        <div class="vt-field" style="margin-bottom:14px;">
+          <label for="cat-install">Installation Type</label>
+          <select id="cat-install" class="vt-select" onchange="renderCatalogue()">
+            <option value="ALL">All Systems</option>
+            <option value="fitted">Professionally Fitted</option>
+            <option value="self">Self-Install Only</option>
+          </select>
+        </div>
+        <div class="vt-field">
+          <label for="cat-sort">Sort By</label>
+          <select id="cat-sort" class="vt-select" onchange="renderCatalogue()">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </aside>
+
+      <section>
+        <div id="cat-results" class="vt-grid-3"></div>
+        <div id="compare-tray" class="compare-tray">
+          <span id="compare-count" style="font-size:13px;font-weight:600;">0 selected to compare</span>
+          <a href="./vel04c-pdp-compare.html#compare" class="vt-btn vt-btn-primary">Compare Selected →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./shared.js"></script>
+  <script>
+    let viewState = 'normal';
+    const selected = new Set();
+    function setViewState(s) { viewState = s; renderCatalogue(); }
+    function toggleCompare(sku) {
+      if (selected.has(sku)) selected.delete(sku);
+      else if (selected.size < 3) selected.add(sku);
+      const tray = document.getElementById('compare-tray');
+      tray.classList.toggle('show', selected.size > 0);
+      document.getElementById('compare-count').textContent = `${selected.size}/3 selected for comparison`;
+    }
+    function renderCatalogue() {
+      const box = document.getElementById('cat-results');
+      if (viewState === 'loading') {
+        box.innerHTML = [1,2,3].map(() => `<div class="vt-card"><div style="height:140px;background:#E2E8F0;border-radius:10px;"></div><div style="height:18px;background:#E2E8F0;border-radius:6px;margin-top:12px;"></div></div>`).join('');
+        return;
+      }
+      if (viewState === 'error') {
+        box.innerHTML = `<div class="vt-card" style="grid-column:1/-1;background:var(--vt-danger-bg);color:var(--vt-danger);"><strong>Simulated API Error:</strong> Unable to load catalogue. <button class="vt-btn vt-btn-secondary" style="margin-left:10px;" onclick="setViewState('normal')">Retry</button></div>`;
+        return;
+      }
+      const q = (document.getElementById('cat-search').value || '').toLowerCase();
+      const inst = document.getElementById('cat-install').value;
+      const sort = document.getElementById('cat-sort').value;
+      let items = window.VEL_PRODUCTS.filter(p =>
+        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)) &&
+        (inst === 'ALL' || (inst === 'fitted' ? p.installRequired : !p.installRequired))
+      );
+      if (sort === 'price-asc') items.sort((a,b) => a.sellPrice - b.sellPrice);
+      if (sort === 'price-desc') items.sort((a,b) => b.sellPrice - a.sellPrice);
+      if (!items.length) {
+        box.innerHTML = `<div class="vt-card" style="grid-column:1/-1;">No matching products. <button class="vt-btn vt-btn-secondary" onclick="document.getElementById('cat-search').value='';renderCatalogue()">Reset Filters</button></div>`;
+        return;
+      }
+      box.innerHTML = items.map(p => `
+        <article class="vt-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="vt-badge vt-badge-ok">${p.certification}</span>
+            <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" ${selected.has(p.sku)?'checked':''} onchange="toggleCompare('${p.sku}')" /> Compare
+            </label>
+          </div>
+          <img src="${p.imageUrl}" alt="${p.name}" style="width:100%;height:140px;object-fit:contain;background:var(--vt-subtle);border-radius:10px;padding:10px;margin:12px 0;" />
+          <div style="font-size:11px;color:var(--vt-muted);font-family:var(--vt-font-mono);">${p.brand} • ${p.sku}</div>
+          <h3 style="font-size:15px;margin:4px 0 8px;">${p.name}</h3>
+          <div style="font-size:12px;color:var(--vt-text-2);margin-bottom:12px;">${p.installRequired ? 'Includes UK Mobile Fitting' : 'Self-Install'} • Stock: ${p.qtyOnHand}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong class="tabular" style="font-size:19px;">£${p.sellPrice}</strong>
+            <a href="./vel04c-pdp-compare.html" class="vt-btn vt-btn-primary">Details</a>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderCatalogue();
+  </script>
+</body>
+</html>

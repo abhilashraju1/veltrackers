@@ -9,8 +9,16 @@ lerna-debug.log*
 
 node_modules
 .next
+.next-test
+.next-uat
 .open-next
 .wrangler
+.wrangler-test
+.wrangler-uat
+.uat-pids.json
+.dev-pids.json
+tests/.auth
+*.test.log
 .dev.vars
 *.tsbuildinfo
 dist

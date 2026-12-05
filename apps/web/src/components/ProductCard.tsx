@@ -1,126 +1,181 @@
 'use client';
 
 import Link from 'next/link';
-import { ShieldCheck, Wrench, PackageCheck, AlertCircle, ArrowUpRight, Star } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  GitCompareArrows,
+  PackageCheck,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
 import { Product } from '@/lib/api';
 
 interface ProductCardProps {
   product: Product;
   onOrderClick: (product: Product) => void;
+  compareEnabled?: boolean;
+  isCompared?: boolean;
+  compareDisabled?: boolean;
+  onToggleCompare?: (product: Product) => void;
 }
 
-export function ProductCard({ product, onOrderClick }: ProductCardProps) {
-  const isApproved = product.certification.includes('Thatcham') || product.certification.includes('GlobalMetrics') || product.certification.includes('TASSA');
-  const saving = product.wasPrice && product.wasPrice > product.sellPrice ? product.wasPrice - product.sellPrice : 0;
+export function ProductCard({
+  product,
+  onOrderClick,
+  compareEnabled = false,
+  isCompared = false,
+  compareDisabled = false,
+  onToggleCompare,
+}: ProductCardProps) {
+  const [imgError, setImgError] = useState(false);
+  const saving =
+    typeof product.wasPrice === 'number' && product.wasPrice > product.sellPrice
+      ? Math.round((product.wasPrice - product.sellPrice) * 100) / 100
+      : 0;
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200 flex flex-col overflow-hidden">
-      <Link href={`/products/${product.slug}`} className="relative block bg-gradient-to-b from-slate-50 to-white p-4 border-b border-slate-100">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+    <article className="group bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#2563EB]/60 hover:shadow-md transition-all flex flex-col overflow-hidden">
+      <Link
+        href={`/products/${product.slug}`}
+        className="block bg-[#F8FAFC] p-5 border-b border-[#E2E8F0] relative"
+      >
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] bg-[#EFF6FF] px-2.5 py-0.5 rounded-md truncate max-w-[55%]">
             {product.brand}
           </span>
           <span
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md border shrink-0 ${
               product.installRequired
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-white text-[#0B1220] border-[#E2E8F0]'
+                : 'bg-[#ECFDF5] text-[#047857] border-emerald-200'
             }`}
           >
             {product.installRequired ? (
               <>
-                <Wrench className="w-3 h-3" /> UK Fitting Included
+                <Wrench className="w-3 h-3 text-[#2563EB]" aria-hidden="true" /> Fitted
               </>
             ) : (
               <>
-                <PackageCheck className="w-3 h-3" /> Self-Install
+                <PackageCheck className="w-3 h-3" aria-hidden="true" /> Self-Install
               </>
             )}
           </span>
         </div>
 
-        <img
-          src={product.imageUrl}
-          alt={product.name}
-          className="w-full h-36 object-contain mx-auto group-hover:scale-105 transition-transform duration-300"
-        />
+        <div className="h-44 flex items-center justify-center bg-white rounded-xl p-3 border border-[#E2E8F0]/70 relative overflow-hidden">
+          {!imgError && product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="text-xs text-[#64748B] text-center px-4">
+              {product.name}
+            </div>
+          )}
 
-        {saving > 0 && (
-          <span className="absolute bottom-2.5 left-3 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">
-            SAVE £{saving}
-          </span>
-        )}
-
-        {isApproved && (
-          <span className="absolute bottom-2.5 right-3 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">
-            APPROVED
-          </span>
-        )}
+          {saving > 0 && (
+            <span className="absolute bottom-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0B1220] text-white">
+              Save £{saving}
+            </span>
+          )}
+        </div>
       </Link>
 
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-        <div>
-          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-500 mb-1">
-            <span className="inline-flex items-center gap-1 truncate">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
+            <span className="inline-flex items-center gap-1 font-medium truncate">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#047857] shrink-0" aria-hidden="true" />
               {product.certification}
             </span>
-            <span className="inline-flex items-center gap-0.5 text-amber-500 font-bold shrink-0">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> 4.9
-            </span>
+            <span className="font-mono text-[11px] text-[#64748B] shrink-0">{product.sku}</span>
           </div>
-          <Link
-            href={`/products/${product.slug}`}
-            className="font-bold text-slate-900 group-hover:text-blue-600 text-sm leading-snug block"
-          >
-            {product.name}
-          </Link>
-          <p className="text-xs text-slate-500 mt-1 line-clamp-2">{product.summary}</p>
+
+          <h3 className="font-display font-bold text-base text-[#0B1220] leading-snug">
+            <Link href={`/products/${product.slug}`} className="hover:text-[#2563EB] transition-colors">
+              {product.name}
+            </Link>
+          </h3>
+
+          <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">{product.summary}</p>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 space-y-2.5">
+        <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
           <div className="flex items-baseline justify-between gap-2">
             <div>
-              {product.wasPrice && product.wasPrice > product.sellPrice && (
-                <span className="text-xs text-slate-400 line-through mr-1.5">£{product.wasPrice}</span>
+              <span className="font-display text-xl font-bold text-[#0B1220] tabular-nums">
+                £{product.sellPrice}
+              </span>
+              {saving > 0 && (
+                <span className="ml-2 text-xs text-[#64748B] line-through tabular-nums">
+                  £{product.wasPrice}
+                </span>
               )}
-              <span className="text-xl font-extrabold text-slate-900 tabular-nums">£{product.sellPrice}</span>
-              <span className="text-[11px] text-slate-500 ml-1">inc VAT</span>
+              <span className="block text-[11px] text-[#64748B] mt-0.5">
+                {product.subscriptionPlan || (product.installRequired ? 'Fitting available' : 'Self-install')}
+              </span>
             </div>
-            <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded truncate max-w-[140px]">
-              {product.subscriptionPlan}
+
+            <span
+              className={`text-xs font-semibold shrink-0 ${
+                product.inStock ? 'text-[#047857]' : 'text-[#92400E]'
+              }`}
+            >
+              {product.inStock ? 'In stock' : 'Enquire'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {product.inStock ? (
-              <button
-                type="button"
-                onClick={() => onOrderClick(product)}
-                className="flex-1 py-2 px-3 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shadow-sm"
-              >
-                Order / Get Quote
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onOrderClick(product)}
-                className="flex-1 py-2 px-3 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 inline-flex items-center justify-center gap-1 shadow-sm"
-              >
-                <AlertCircle className="w-3.5 h-3.5" />
-                Order (Out of Stock)
-              </button>
-            )}
+          <div className="grid grid-cols-2 gap-2">
             <Link
               href={`/products/${product.slug}`}
-              className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
-              title="View full specs"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#0B1220] transition-colors"
             >
-              <ArrowUpRight className="w-4 h-4" />
+              Details <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
+            <button
+              type="button"
+              onClick={() => onOrderClick(product)}
+              className={`min-h-[44px] inline-flex items-center justify-center rounded-xl text-xs font-semibold transition-colors ${
+                product.inStock
+                  ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
+                  : 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#92400E] border border-[#E2E8F0]'
+              }`}
+            >
+              {product.inStock ? (product.installRequired ? 'Book Fitting' : 'Order Now') : 'Enquire'}
+            </button>
           </div>
+
+          {compareEnabled && onToggleCompare && (
+            <button
+              type="button"
+              disabled={compareDisabled && !isCompared}
+              onClick={() => onToggleCompare(product)}
+              aria-pressed={isCompared}
+              className={`w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                isCompared
+                  ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white text-[#1E293B]'
+              }`}
+            >
+              {isCompared ? (
+                <>
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" /> Added to Compare
+                </>
+              ) : (
+                <>
+                  <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" /> Compare
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

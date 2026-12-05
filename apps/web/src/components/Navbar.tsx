@@ -2,11 +2,22 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShieldCheck, Phone, Menu, X, Search, ChevronDown } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  ShieldCheck,
+  Phone,
+  Menu,
+  X,
+  Search,
+  ChevronDown,
+  MapPin,
+  Wrench,
+  PackageCheck,
+  ArrowRight,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { apiFetch, Product } from '@/lib/api';
 
-const MEGA_BRANDS = [
+const FALLBACK_BRANDS = [
   'ScorpionTrack',
   'Smartrack',
   'Tracker UK',
@@ -19,7 +30,7 @@ const MEGA_BRANDS = [
   'VehicleSecure',
 ];
 
-const MEGA_MAKES = [
+const VEHICLE_MAKES = [
   'Range Rover',
   'Mercedes',
   'Audi',
@@ -36,42 +47,38 @@ const MEGA_MAKES = [
   'Lotus',
 ];
 
-const SIMPLE_GROUPS = [
+const NAV_GROUPS = [
   {
-    label: 'Immobilisers',
-    href: '/products?category=Ghost+Immobiliser',
-    items: [
-      { label: 'TRACKER S5 + Ghost Immobiliser', desc: 'Autowatch CAN-bus stealth PIN + S5', href: '/products/tracker-s5-plus-and-ghost-immobiliser' },
-      { label: 'Scorpion X-Series + S5 Bundle', desc: 'Bradford BD9 & UK nationwide fitting', href: '/products/s5-ghost-x-series-immobiliser' },
-      { label: 'VehicleSecure Faraday & Locks', desc: 'Relay shields & OBD blockers', href: '/products?brand=VehicleSecure' },
-    ],
-  },
-  {
-    label: 'Fleet & Haulage',
-    href: '/fleet-tracking',
-    items: [
-      { label: '10-Truck Live Demo', desc: 'Interactive M62/M1 haulage map', href: '/fleet-tracking' },
-      { label: 'HGV & Fleet Hardware', desc: '24V/12V gateways & OBD-II fleet units', href: '/products?q=Fleet' },
-    ],
-  },
-  {
+    id: 'vehicles',
     label: 'By Vehicle',
     href: '/vehicles/cars',
     items: [
-      { label: 'Cars & Keyless 4x4s', desc: 'Range Rover, BMW, Mercedes S5/Ghost-II', href: '/vehicles/cars' },
-      { label: 'Vans & Commercial', desc: 'Trades & courier fleet security', href: '/vehicles/vans' },
+      { label: 'Cars & Keyless 4x4s', desc: 'Thatcham S5/S7 & Ghost-II protection', href: '/vehicles/cars' },
+      { label: 'Vans & Commercial', desc: 'Hardwired, OBD-II & courier security', href: '/vehicles/vans' },
       { label: 'Motorhomes & Caravans', desc: 'Leisure S7 & battery-terminal pods', href: '/vehicles/motorhomes' },
-      { label: 'Plant & Machinery', desc: '180-day magnetic & solar asset pods', href: '/vehicles/plant-machinery' },
+      { label: 'Plant & Machinery', desc: 'Magnetic & rugged asset trackers', href: '/vehicles/plant-machinery' },
     ],
   },
   {
-    label: 'Trust & Support',
+    id: 'solutions',
+    label: 'Solutions',
+    href: '/products',
+    items: [
+      { label: 'Self-Install Trackers', desc: 'Magnetic, OBD-II & battery-fit units', href: '/products?install=without' },
+      { label: 'Professionally Fitted', desc: 'Thatcham S5, S7 & Ghost-II systems', href: '/products?install=with' },
+      { label: 'Ghost Immobilisers', desc: 'Autowatch CAN-bus stealth PIN', href: '/products?category=Ghost+Immobiliser' },
+      { label: 'Interactive Fleet Demo', desc: '10-truck UK corridor demonstration', href: '/fleet-tracking' },
+    ],
+  },
+  {
+    id: 'support',
+    label: 'Support',
     href: '/certifications',
     items: [
-      { label: 'Track My Booking', desc: 'Check fitting slot, engineer & invoice', href: '/track' },
-      { label: 'GlobalMetrics Certificates', desc: 'Thatcham, TASSA & UKCA compliance', href: '/certifications' },
-      { label: 'About & Bradford BD9', desc: 'Highfield Garage & 3-day mobile SLA', href: '/about' },
-      { label: 'Contact & Get a Quote', desc: 'WhatsApp 07845 991999 or web enquiry', href: '/contact' },
+      { label: 'Track My Booking', desc: 'Check fitting slot & invoice status', href: '/track' },
+      { label: 'Certifications', desc: 'Thatcham, TASSA & UKCA compliance', href: '/certifications' },
+      { label: 'About Veltrackers', desc: 'Bradford BD9 workshop & UK fitting', href: '/about' },
+      { label: 'Contact & Quote', desc: 'Speak with our specialists', href: '/contact' },
     ],
   },
 ];
@@ -79,15 +86,22 @@ const SIMPLE_GROUPS = [
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>('vehicles');
   const [quickQuery, setQuickQuery] = useState('');
   const [navProducts, setNavProducts] = useState<Product[]>([]);
   const [navCounts, setNavCounts] = useState({ total: 0, without: 0, with: 0 });
 
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeDrawerRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
+    let active = true;
     apiFetch<{ total: number; withoutInstallCount: number; withInstallCount: number; items: Product[] }>('/products')
       .then((res) => {
+        if (!active) return;
         setNavProducts(res.items || []);
         setNavCounts({
           total: res.total || res.items?.length || 0,
@@ -95,89 +109,173 @@ export function Navbar() {
           with: res.withInstallCount || 0,
         });
       })
-      .catch(() => {});
+      .catch(() => {
+        // Fallback arrays handle navigation links if products fail to load
+      });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  useEffect(() => {
+    setActiveMenu(null);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (mobileOpen) {
+          setMobileOpen(false);
+          menuButtonRef.current?.focus();
+        } else if (activeMenu) {
+          setActiveMenu(null);
+        }
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setActiveMenu(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [activeMenu, mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => closeDrawerRef.current?.focus(), 10);
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   const liveBrands = Array.from(new Set(navProducts.map((p) => p.brand).filter(Boolean))).sort();
   const liveCategories = Array.from(new Set(navProducts.map((p) => p.category).filter(Boolean))).sort();
   const featuredSelfInstall = navProducts.filter((p) => !p.installRequired).slice(0, 4);
   const featuredFitted = navProducts.filter((p) => p.installRequired).slice(0, 4);
 
-  useEffect(() => {
-    setActiveMenu(null);
-    setOpen(false);
-  }, [pathname]);
-
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = quickQuery.trim();
     setActiveMenu(null);
+    setMobileOpen(false);
     router.push(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
   };
 
+  const toggleMenu = (key: string) => {
+    setActiveMenu((prev) => (prev === key ? null : key));
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="bg-slate-900 text-white text-xs py-1.5 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 whitespace-nowrap overflow-hidden">
-            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              3-Day Mobile Fitting SLA
+    <>
+    <header ref={headerRef} className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
+      {/* Subtle White-First Utility Strip */}
+      <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-xs text-[#64748B]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 text-[#047857] font-semibold truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" aria-hidden="true" />
+              <span>
+                Thatcham S5/S7 &amp; Ghost-II
+                <span className="hidden min-[380px]:inline"> Specialists</span>
+              </span>
             </span>
-            <span className="hidden sm:inline text-slate-500">•</span>
-            <span className="hidden sm:inline text-slate-300">Bradford BD9 &amp; UK Nationwide</span>
-            <span className="hidden md:inline text-slate-500">•</span>
-            <span className="hidden md:inline text-slate-300">GlobalMetrics &amp; Thatcham S5/S7</span>
+            <span className="hidden sm:inline text-[#CBD5E1]" aria-hidden="true">
+              |
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 text-[#64748B]">
+              <MapPin className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+              Bradford BD9 Workshop &amp; UK Mobile Fitting
+            </span>
           </div>
-          <a
-            href="tel:+447845991999"
-            className="inline-flex items-center gap-1.5 hover:text-blue-300 whitespace-nowrap font-medium"
-          >
-            <Phone className="w-3.5 h-3.5 text-emerald-400" /> 07845 991999 (WhatsApp)
-          </a>
+          <div className="flex items-center gap-4 shrink-0">
+            <Link href="/track" className="hidden md:inline hover:text-[#0B1220] font-medium transition-colors">
+              Track Booking
+            </Link>
+            <a
+              href="tel:+447845991999"
+              className="inline-flex items-center gap-1.5 text-[#0B1220] hover:text-[#2563EB] font-semibold whitespace-nowrap transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+              <span className="font-mono">07845 991999</span>
+            </a>
+          </div>
         </div>
       </div>
 
+      {/* Main White Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 relative">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div className="leading-none">
-            <span className="font-extrabold text-lg tracking-tight text-slate-900">VEL</span>
-            <span className="text-lg font-extrabold tracking-tight text-blue-600">TRACKERS</span>
-          </div>
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group" aria-label="Veltrackers Home">
+          <span className="w-9 h-9 rounded-xl bg-[#0B1220] group-hover:bg-[#2563EB] text-white flex items-center justify-center transition-colors">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span className="leading-none font-display text-lg font-extrabold tracking-tight text-[#0B1220]">
+            VEL<span className="text-[#2563EB]">TRACKERS</span>
+          </span>
         </Link>
 
-        {/* Single-Line Navigation with Controlled Mega-Menu */}
+        {/* Desktop Navigation */}
         <nav
-          className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-700 whitespace-nowrap"
+          aria-label="Primary navigation"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] xl:text-sm font-medium text-[#1E293B]"
           onMouseLeave={() => setActiveMenu(null)}
         >
-          <div className="py-5" onMouseEnter={() => setActiveMenu('All Trackers')}>
-            <Link
-              href="/products"
-              onClick={() => setActiveMenu(null)}
-              className="inline-flex items-center gap-1 hover:text-blue-600 transition-colors font-semibold text-blue-600"
+          {/* All Trackers Mega-Menu Trigger */}
+          <div className="relative py-3" onMouseEnter={() => setActiveMenu('trackers')}>
+            <button
+              type="button"
+              aria-expanded={activeMenu === 'trackers'}
+              aria-controls="mega-menu-trackers"
+              onClick={() => toggleMenu('trackers')}
+              className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                activeMenu === 'trackers' || pathname?.startsWith('/products')
+                  ? 'text-[#2563EB] bg-[#EFF6FF] font-semibold'
+                  : 'text-[#1E293B] hover:text-[#0B1220] hover:bg-[#F8FAFC]'
+              }`}
             >
-              All Trackers <ChevronDown className="w-3.5 h-3.5" />
-            </Link>
+              Trackers &amp; Security
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${activeMenu === 'trackers' ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
 
-            {activeMenu === 'All Trackers' && (
-              <div className="absolute left-4 right-4 top-full bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-50 whitespace-normal">
-                <div className="p-6 grid grid-cols-4 gap-6 divide-x divide-slate-100">
-                  <div className="space-y-5">
+            {activeMenu === 'trackers' && (
+              <div
+                id="mega-menu-trackers"
+                className="absolute left-0 top-full w-[760px] bg-white rounded-2xl border border-[#E2E8F0] shadow-xl p-6 z-50"
+              >
+                <div className="grid grid-cols-3 gap-6">
+                  <div className="space-y-4">
                     <div>
-                      <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                        Categories (Live)
-                      </h4>
-                      <ul className="space-y-1.5 text-xs text-slate-600">
-                        {liveCategories.map((cat) => (
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pb-2 border-b border-[#E2E8F0] mb-2.5">
+                        Categories
+                      </p>
+                      <ul className="space-y-1.5 text-xs">
+                        <li>
+                          <Link
+                            href="/products"
+                            onClick={() => setActiveMenu(null)}
+                            className="font-semibold text-[#2563EB] hover:underline"
+                          >
+                            View Full Catalogue {navCounts.total ? `(${navCounts.total})` : ''}
+                          </Link>
+                        </li>
+                        {liveCategories.slice(0, 6).map((cat) => (
                           <li key={cat}>
                             <Link
                               href={`/products?category=${encodeURIComponent(cat)}`}
                               onClick={() => setActiveMenu(null)}
-                              className="hover:text-blue-600 font-medium"
+                              className="text-[#1E293B] hover:text-[#2563EB] transition-colors"
                             >
                               {cat}
                             </Link>
@@ -185,39 +283,68 @@ export function Navbar() {
                         ))}
                       </ul>
                     </div>
+
                     <div>
-                      <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pb-2 border-b border-[#E2E8F0] mb-2.5">
                         Brands
-                      </h4>
-                      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                        {(liveBrands.length > 0 ? liveBrands : MEGA_BRANDS).map((b) => (
+                      </p>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                        {(liveBrands.length > 0 ? liveBrands : FALLBACK_BRANDS).slice(0, 8).map((brand) => (
                           <Link
-                            key={b}
-                            href={`/products?brand=${encodeURIComponent(b)}`}
+                            key={brand}
+                            href={`/products?brand=${encodeURIComponent(brand)}`}
                             onClick={() => setActiveMenu(null)}
-                            className="text-xs text-slate-600 hover:text-blue-600 font-medium truncate transition-colors"
+                            className="text-[#1E293B] hover:text-[#2563EB] truncate transition-colors"
                           >
-                            {b}
+                            {brand}
                           </Link>
                         ))}
                       </div>
                     </div>
                   </div>
 
-                  <div className="pl-6 space-y-5">
+                  <div className="border-l border-[#E2E8F0] pl-6 space-y-5">
                     <div>
-                      <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                        Self-Install Trackers
-                      </h4>
-                      <ul className="space-y-1.5 text-xs text-slate-600">
-                        <li>
-                          <Link href="/products?install=without" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-emerald-700">
-                            All Self-Install {navCounts.without ? `(${navCounts.without})` : ''}
-                          </Link>
-                        </li>
+                      <Link
+                        href="/products?install=without"
+                        onClick={() => setActiveMenu(null)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline mb-2"
+                      >
+                        <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                        Self-Install {navCounts.without ? `(${navCounts.without})` : ''}
+                      </Link>
+                      <ul className="space-y-1.5 text-xs text-[#1E293B]">
                         {featuredSelfInstall.map((p) => (
                           <li key={p.id}>
-                            <Link href={`/products/${p.slug}`} onClick={() => setActiveMenu(null)} className="hover:text-blue-600 block truncate">
+                            <Link
+                              href={`/products/${p.slug}`}
+                              onClick={() => setActiveMenu(null)}
+                              className="hover:text-[#2563EB] block truncate"
+                            >
+                              {p.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <Link
+                        href="/products?install=with"
+                        onClick={() => setActiveMenu(null)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline mb-2"
+                      >
+                        <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
+                        Professionally Fitted {navCounts.with ? `(${navCounts.with})` : ''}
+                      </Link>
+                      <ul className="space-y-1.5 text-xs text-[#1E293B]">
+                        {featuredFitted.map((p) => (
+                          <li key={p.id}>
+                            <Link
+                              href={`/products/${p.slug}`}
+                              onClick={() => setActiveMenu(null)}
+                              className="hover:text-[#2563EB] block truncate"
+                            >
                               {p.name}
                             </Link>
                           </li>
@@ -226,142 +353,269 @@ export function Navbar() {
                     </div>
                   </div>
 
-                  <div className="pl-6">
-                    <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                      Fitted Security &amp; Fleet
-                    </h4>
-                    <ul className="space-y-2 text-xs text-slate-600">
-                      <li>
-                        <Link href="/products?install=with" onClick={() => setActiveMenu(null)} className="hover:text-blue-600 font-semibold text-indigo-700">
-                          All Fitted Systems {navCounts.with ? `(${navCounts.with})` : ''}
-                        </Link>
-                      </li>
-                      {featuredFitted.map((p) => (
-                        <li key={p.id}>
-                          <Link href={`/products/${p.slug}`} onClick={() => setActiveMenu(null)} className="hover:text-blue-600 block truncate">
-                            {p.name}
-                          </Link>
-                        </li>
-                      ))}
-                      <li><Link href="/vehicles/motorhomes" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Motorhome &amp; Caravan Trackers</Link></li>
-                      <li><Link href="/vehicles/plant-machinery" onClick={() => setActiveMenu(null)} className="hover:text-blue-600">Plant, Van &amp; Trailer Trackers</Link></li>
-                    </ul>
-                  </div>
-
-                  <div className="pl-6">
-                    <h4 className="font-bold text-[11px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-100 mb-2.5">
-                      Vehicle Manufacturer
-                    </h4>
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                      {MEGA_MAKES.map((m) => (
+                  <div className="border-l border-[#E2E8F0] pl-6">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pb-2 border-b border-[#E2E8F0] mb-2.5">
+                      By Vehicle Make
+                    </p>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                      {VEHICLE_MAKES.map((make) => (
                         <Link
-                          key={m}
-                          href={`/products?make=${encodeURIComponent(m)}`}
+                          key={make}
+                          href={`/products?make=${encodeURIComponent(make)}`}
                           onClick={() => setActiveMenu(null)}
-                          className="text-xs text-slate-600 hover:text-blue-600 font-medium truncate transition-colors"
+                          className="text-[#1E293B] hover:text-[#2563EB] truncate transition-colors"
                         >
-                          {m}
+                          {make}
                         </Link>
                       ))}
                     </div>
                   </div>
                 </div>
-
-                <div className="bg-slate-50 border-t border-slate-200 px-6 py-3 flex items-center justify-between text-xs">
-                  <span className="text-slate-500">
-                    Need help choosing Thatcham S5 vs S7 or Ghost-II? Call <strong className="text-slate-800">07845 991999</strong>
-                  </span>
-                  <Link
-                    href="/products"
-                    onClick={() => setActiveMenu(null)}
-                    className="font-semibold text-blue-600 hover:underline"
-                  >
-                    View All {navCounts.total ? `${navCounts.total} ` : ''}Trackers →
-                  </Link>
-                </div>
               </div>
             )}
           </div>
 
-          {SIMPLE_GROUPS.map((group) => (
-            <div key={group.label} className="relative py-5" onMouseEnter={() => setActiveMenu(group.label)}>
-              <Link
-                href={group.href}
-                onClick={() => setActiveMenu(null)}
-                className="inline-flex items-center gap-1 hover:text-blue-600 transition-colors"
+          {NAV_GROUPS.map((group) => (
+            <div key={group.id} className="relative py-3" onMouseEnter={() => setActiveMenu(group.id)}>
+              <button
+                type="button"
+                aria-expanded={activeMenu === group.id}
+                aria-controls={`mega-menu-${group.id}`}
+                onClick={() => toggleMenu(group.id)}
+                className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg transition-colors whitespace-nowrap ${
+                  activeMenu === group.id
+                    ? 'text-[#2563EB] bg-[#EFF6FF] font-semibold'
+                    : 'text-[#1E293B] hover:text-[#0B1220] hover:bg-[#F8FAFC]'
+                }`}
               >
                 {group.label}
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              </Link>
-              {activeMenu === group.label && (
-                <div className="absolute left-0 top-full w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 z-50">
-                  {group.items.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setActiveMenu(null)}
-                      className="block px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors"
-                    >
-                      <div className="text-xs font-bold text-slate-900">{item.label}</div>
-                      <div className="text-[11px] text-slate-500 whitespace-normal">{item.desc}</div>
-                    </Link>
-                  ))}
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${activeMenu === group.id ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {activeMenu === group.id && (
+                <div
+                  id={`mega-menu-${group.id}`}
+                  className="absolute left-0 top-full w-80 bg-white rounded-2xl border border-[#E2E8F0] shadow-xl p-3 z-50"
+                >
+                  <ul className="space-y-1">
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setActiveMenu(null)}
+                          className="block rounded-xl px-3.5 py-2.5 hover:bg-[#F8FAFC] transition-colors"
+                        >
+                          <div className="text-xs font-semibold text-[#0B1220]">{item.label}</div>
+                          <div className="text-[11px] text-[#64748B] mt-0.5">{item.desc}</div>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
           ))}
+
+          <Link
+            href="/fleet-tracking"
+            className={`px-3 py-2 rounded-lg transition-colors whitespace-nowrap ${
+              pathname === '/fleet-tracking'
+                ? 'text-[#2563EB] bg-[#EFF6FF] font-semibold'
+                : 'text-[#1E293B] hover:text-[#0B1220] hover:bg-[#F8FAFC]'
+            }`}
+          >
+            Fleet Demo
+          </Link>
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          <form onSubmit={handleQuickSearch} className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        {/* Desktop Search & Primary CTA */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <Link
+            href="/products"
+            aria-label="Search products"
+            className="inline-flex xl:hidden items-center justify-center w-10 h-10 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white text-[#0B1220] transition-colors"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+          </Link>
+          <form onSubmit={handleQuickSearch} className="relative hidden xl:block" role="search" aria-label="Search trackers">
+            <label htmlFor="header-product-search" className="sr-only">
+              Search products, SKUs, or brands
+            </label>
             <input
+              id="header-product-search"
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
-              placeholder="Search trackers, S5, Ghost..."
-              className="w-48 xl:w-56 pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+              placeholder="Search trackers or SKUs..."
+              className="w-52 h-10 pl-9 pr-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white text-xs text-[#0B1220] placeholder:text-[#64748B] transition-colors"
             />
+            <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           </form>
+
+          <Link
+            href="/contact"
+            className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold whitespace-nowrap transition-colors"
+          >
+            Get Quote <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
         </div>
 
-        <button
-          type="button"
-          className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle Menu"
-        >
-          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Mobile Menu Trigger */}
+        <div className="flex lg:hidden items-center gap-2">
+          <Link
+            href="/products"
+            aria-label="Browse catalogue"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E2E8F0] text-[#0B1220] hover:bg-[#F8FAFC]"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+          </Link>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setMobileOpen(true)}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E2E8F0] bg-white text-[#0B1220] hover:bg-[#F8FAFC]"
+          >
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
+    </header>
 
-      {open && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 max-h-[80vh] overflow-y-auto">
-          <form onSubmit={handleQuickSearch} className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              value={quickQuery}
-              onChange={(e) => setQuickQuery(e.target.value)}
-              placeholder="Search trackers, S5, Ghost..."
-              className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none"
-            />
-          </form>
-          <Link href="/products" onClick={() => setOpen(false)} className="block py-1.5 text-sm font-bold text-blue-600">
-            All Trackers
-          </Link>
-          <Link href="/products?install=without" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
-            Without Installation
-          </Link>
-          <Link href="/products?category=Asset+%26+Plant" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
-            Asset &amp; Portable GPS
-          </Link>
-          <Link href="/fleet-tracking" onClick={() => setOpen(false)} className="block py-1.5 text-sm text-slate-700">
-            10-Truck Live Fleet
-          </Link>
-          <Link href="/track" onClick={() => setOpen(false)} className="block py-1.5 text-sm font-semibold text-blue-600">
-            Track My Booking
-          </Link>
+      {/* Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <div
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="fixed inset-0 z-50 lg:hidden bg-[#0B1220]/40 backdrop-blur-xs flex justify-end"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setMobileOpen(false);
+              menuButtonRef.current?.focus();
+            }
+          }}
+        >
+          <div className="w-full max-w-sm bg-white h-full overflow-y-auto shadow-2xl border-l border-[#E2E8F0] flex flex-col">
+            <div className="px-5 h-16 border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
+              <span className="font-display font-extrabold text-base text-[#0B1220]">
+                VEL<span className="text-[#2563EB]">TRACKERS</span>
+              </span>
+              <button
+                ref={closeDrawerRef}
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => {
+                  setMobileOpen(false);
+                  menuButtonRef.current?.focus();
+                }}
+                className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E2E8F0] text-[#0B1220] hover:bg-[#F8FAFC]"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5 flex-1">
+              <form onSubmit={handleQuickSearch} role="search" aria-label="Mobile product search" className="flex gap-2">
+                <label htmlFor="mobile-product-search" className="sr-only">
+                  Search trackers or SKUs
+                </label>
+                <input
+                  id="mobile-product-search"
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  placeholder="Search trackers, brands, SKUs..."
+                  className="flex-1 h-11 px-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-sm text-[#0B1220]"
+                />
+                <button
+                  type="submit"
+                  className="h-11 px-4 rounded-xl bg-[#2563EB] text-white text-sm font-semibold"
+                >
+                  Go
+                </button>
+              </form>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href="/products?install=without"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0B1220]"
+                >
+                  <PackageCheck className="w-4 h-4 text-[#047857]" aria-hidden="true" />
+                  Self-Install
+                </Link>
+                <Link
+                  href="/products?install=with"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl border border-[#E2E8F0] bg-[#EFF6FF] text-xs font-semibold text-[#2563EB]"
+                >
+                  <Wrench className="w-4 h-4" aria-hidden="true" />
+                  Fitted Systems
+                </Link>
+              </div>
+
+              <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
+                {NAV_GROUPS.map((group) => {
+                  const isExpanded = expandedMobileGroup === group.id;
+                  return (
+                    <div key={group.id} className="py-2">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedMobileGroup(isExpanded ? null : group.id)}
+                        className="w-full min-h-[44px] flex items-center justify-between text-sm font-semibold text-[#0B1220]"
+                      >
+                        <span>{group.label}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#64748B] transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isExpanded && (
+                        <ul className="pb-2 space-y-1">
+                          {group.items.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                onClick={() => setMobileOpen(false)}
+                                className="block rounded-lg px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC]"
+                              >
+                                {item.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-2.5 pt-2">
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] text-white text-sm font-semibold"
+                >
+                  Request a Quote <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/track"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#E2E8F0] text-sm font-semibold text-[#0B1220]"
+                >
+                  Track My Booking
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

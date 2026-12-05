@@ -4,7 +4,11 @@ import { API_BASE, Product } from '@/lib/api';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3005';
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || '';
+  if (!configuredUrl || configuredUrl.includes('localhost') || configuredUrl.includes('127.0.0.1')) {
+    return [];
+  }
+
   const staticRoutes = [
     '',
     '/products',
@@ -17,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/vehicles/motorhomes',
     '/vehicles/plant-machinery',
   ].map((route) => ({
-    url: `${baseUrl}${route}`,
+    url: `${configuredUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: route === '' ? 1 : 0.8,
@@ -28,12 +32,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const res = await fetch(`${API_BASE}/products`, { cache: 'no-store' });
     if (res.ok) {
       const data = (await res.json()) as { items: Product[] };
-      productRoutes = (data.items || []).map((p) => ({
-        url: `${baseUrl}/products/${p.slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.7,
-      }));
+      productRoutes = (data.items || [])
+        .filter(
+          (p) =>
+            p.status !== 'DRAFT' &&
+            !String(p.id).startsWith('test-') &&
+            !String(p.id).startsWith('prod-custom-'),
+        )
+        .map((p) => ({
+          url: `${configuredUrl}/products/${p.slug}`,
+          lastModified: new Date(),
+          changeFrequency: 'weekly' as const,
+          priority: 0.7,
+        }));
     }
   } catch {
     // Fallback to static routes if API offline during build

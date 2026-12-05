@@ -25,6 +25,8 @@ export function FleetLiveMap({
   const [selected, setSelected] = useState<TruckTelemetry | null>(null);
   const [stats, setStats] = useState({ totalTrucks: 10, movingCount: 8, idleCount: 1, stoppedCount: 1 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [authBlocked, setAuthBlocked] = useState(false);
 
   const loadTelemetry = async () => {
     try {
@@ -35,6 +37,8 @@ export function FleetLiveMap({
         stoppedCount: number;
         trucks: TruckTelemetry[];
       }>(`/fleet/telemetry?mode=${mode}`);
+      setError('');
+      setAuthBlocked(false);
       setTrucks(data.trucks);
       setStats({
         totalTrucks: data.totalTrucks,
@@ -46,8 +50,20 @@ export function FleetLiveMap({
         if (!prev) return data.trucks[0] || null;
         return data.trucks.find((t) => t.id === prev.id) || data.trucks[0] || null;
       });
-    } catch {
-      // ignore transient poll errors
+    } catch (err: any) {
+      if (err?.status === 401) {
+        setAuthBlocked(true);
+        setTrucks([]);
+        setSelected(null);
+        setError('Staff session expired or unauthenticated. Please sign in again.');
+      } else if (err?.status === 403) {
+        setAuthBlocked(true);
+        setTrucks([]);
+        setSelected(null);
+        setError('Access denied: Your staff role does not have live fleet monitoring permission.');
+      } else {
+        setError('Live telemetry feed is currently unavailable.');
+      }
     } finally {
       setLoading(false);
     }
@@ -55,10 +71,13 @@ export function FleetLiveMap({
 
   useEffect(() => {
     loadTelemetry();
-    const timer = setInterval(loadTelemetry, 5000);
+    if (authBlocked) return;
+    const timer = setInterval(() => {
+      if (!authBlocked) loadTelemetry();
+    }, 5000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, authBlocked]);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -97,6 +116,15 @@ export function FleetLiveMap({
           </button>
         </div>
       </div>
+
+      {error && (
+        <div className="px-5 py-3 bg-red-50 border-b border-red-200 text-xs text-red-700 font-medium flex items-center justify-between">
+          <span>{error}</span>
+          <button type="button" onClick={loadTelemetry} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className={`grid grid-cols-1 ${compact ? 'lg:grid-cols-12' : 'lg:grid-cols-12'}`}>
         <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200">

@@ -62,11 +62,11 @@ export default function ContactPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Full Name *" className="px-3 py-2.5 rounded-xl border border-slate-300" />
               <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone / WhatsApp *" className="px-3 py-2.5 rounded-xl border border-slate-300" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email *" className="px-3 py-2.5 rounded-xl border border-slate-300" />
               <input value={vehicleReg} onChange={(e) => setVehicleReg(e.target.value)} placeholder="Vehicle Reg (e.g. BD23 KLP)" className="px-3 py-2.5 rounded-xl border border-slate-300 uppercase" />
             </div>

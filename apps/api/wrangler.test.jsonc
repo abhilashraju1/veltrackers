@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "veltrackers-api-test",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "veltrackers-test-db",
+      "database_id": "00000000-0000-0000-0000-00000000test",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "http://127.0.0.1:3095,http://127.0.0.1:3096",
+    "AUTH_SECRET": "veltrackers-isolated-test-secret-only-not-prod",
+    "DEVICE_CREDENTIALS_JSON": "{\"999000000000001\":\"test-device-key-001\",\"999000000000002\":\"test-device-key-002\"}",
+    "STRIPE_WEBHOOK_SECRET": "whsec_test_only_veltrackers_isolated"
+  }
+}

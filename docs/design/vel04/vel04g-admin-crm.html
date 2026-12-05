@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04G — Dashboard &amp; CRM | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04G MOCKUP — ADMIN DASHBOARD, CRM PIPELINE, CUSTOMER 360 &amp; OMNICHANNEL INBOX (ILLUSTRATIVE METRICS ONLY)</div>
+  <main class="vt-container" style="padding:24px 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <h1>Operations Dashboard &amp; CRM</h1>
+      <button id="theme-toggle-btn" class="vt-btn vt-btn-secondary" type="button" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+
+    <div class="vt-grid-3" style="margin-top:18px;">
+      <div class="vt-card"><span style="font-size:12px;color:var(--vt-muted);">Illustrative Enquiries</span><div class="tabular" style="font-size:28px;font-weight:800;">24</div></div>
+      <div class="vt-card"><span style="font-size:12px;color:var(--vt-muted);">Quotations Ready</span><div class="tabular" style="font-size:28px;font-weight:800;color:var(--vt-blue-600);">6</div></div>
+      <div class="vt-card"><span style="font-size:12px;color:var(--vt-muted);">Active Installations</span><div class="tabular" style="font-size:28px;font-weight:800;color:var(--vt-success);">8</div></div>
+    </div>
+
+    <div class="vt-grid-2" style="margin-top:20px;">
+      <section class="vt-card">
+        <h2 style="font-size:17px;margin-bottom:12px;">Quotations &amp; Omnichannel Inbox</h2>
+        <div class="vt-table-wrap">
+          <table class="vt-table">
+            <thead><tr><th>Quote</th><th>Customer</th><th>Channel</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr onclick="selectCust('Alex Morgan','BD23 KLP','WHATSAPP')" style="cursor:pointer;"><td class="font-mono">DEMO-Q-1045</td><td>Alex Morgan</td><td>WHATSAPP</td><td><span class="vt-badge vt-badge-info">READY</span></td></tr>
+              <tr onclick="selectCust('Samira Khan','YX72 VLT','WEBSITE')" style="cursor:pointer;"><td class="font-mono">DEMO-Q-1046</td><td>Samira Khan</td><td>WEBSITE</td><td><span class="vt-badge vt-badge-ok">SENT</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <input id="reply-box" class="vt-input" value="Your VELTRACKERS quote is approved." aria-label="Reply text" />
+          <button class="vt-btn vt-btn-primary" type="button" onclick="alert('Simulated reply logged to inbox thread.')">Accept &amp; Reply</button>
+        </div>
+      </section>
+
+      <section class="vt-card">
+        <h2 style="font-size:17px;margin-bottom:12px;">Customer 360° Profile (Proposed)</h2>
+        <div id="c360">
+          <strong id="c-name" style="font-size:16px;">Alex Morgan</strong>
+          <p style="font-size:13px;color:var(--vt-muted);margin:4px 0 12px;">Vehicle: <span id="c-reg" class="font-mono">BD23 KLP</span> • Source: <span id="c-src">WHATSAPP</span></p>
+          <span class="vt-badge vt-badge-ok">Linked via customer_id (DEF-H10 Fix)</span>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="./shared.js"></script>
+  <script>
+    function selectCust(n, r, s) {
+      document.getElementById('c-name').textContent = n;
+      document.getElementById('c-reg').textContent = r;
+      document.getElementById('c-src').textContent = s;
+    }
+  </script>
+</body>
+</html>

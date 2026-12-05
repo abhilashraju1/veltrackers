@@ -1,306 +1,481 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  ShieldCheck,
-  Truck,
   ArrowRight,
   Award,
-  Wrench,
-  PackageCheck,
+  Car,
+  Cog,
+  Compass,
+  MapPin,
+  Phone,
   Radio,
-  Star,
-  Lock,
-  Search,
+  Truck,
 } from 'lucide-react';
 import { apiFetch, CertificateItem, Product } from '@/lib/api';
-import { FleetLiveMap } from '@/components/FleetLiveMap';
-import { ProductCard } from '@/components/ProductCard';
 import { QuoteOrderModal } from '@/components/QuoteOrderModal';
+import { HeroShowcase } from '@/components/home/HeroShowcase';
+import {
+  BentoSolutionsSection,
+  InstallationJourneySection,
+} from '@/components/home/InteractiveHomeSections';
+import { VehicleProtectionFinder } from '@/components/home/VehicleProtectionFinder';
+import { HomepageProductCard } from '@/components/home/HomepageProductCard';
+import { HomepageFaqSection } from '@/components/home/HomepageFaqSection';
+import {
+  ErrorRecoveryBanner,
+  ProductSkeletonGrid,
+  SecondaryLinkButton,
+  SectionHeader,
+} from '@/components/ui/Primitives';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const FleetLiveMap = dynamic(
+  () => import('@/components/FleetLiveMap').then((mod) => mod.FleetLiveMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] h-[380px] flex items-center justify-center text-sm text-[#64748B]">
+        Loading interactive fleet demonstration...
+      </div>
+    ),
+  },
+);
+
+const VEHICLE_CATEGORIES = [
+  {
+    slug: 'cars',
+    title: 'Cars & Keyless 4x4s',
+    subtitle: 'Thatcham S5+, S7 & Ghost-II immobilisers for high-value SUVs and performance vehicles.',
+    href: '/vehicles/cars',
+    tag: 'Thatcham S5 / Ghost-II',
+    icon: Car,
+    categories: ['Thatcham S5', 'Thatcham S7', 'Ghost Immobiliser'],
+  },
+  {
+    slug: 'vans',
+    title: 'Vans & Commercial',
+    subtitle: 'Hardwired 4G trackers and OBD-II plug-and-play units for trades and delivery fleets.',
+    href: '/vehicles/vans',
+    tag: 'Trades & Couriers',
+    icon: Truck,
+    categories: ['OBD Plug & Play', 'Fleet & Haulage', 'Magnetic GPS'],
+  },
+  {
+    slug: 'motorhomes',
+    title: 'Motorhomes & Caravans',
+    subtitle: 'Insurance-approved S7 systems and battery-terminal pods for touring and storage.',
+    href: '/vehicles/motorhomes',
+    tag: 'UK & EU Coverage',
+    icon: Compass,
+    categories: ['Thatcham S7', 'Asset & Plant', 'Magnetic GPS'],
+  },
+  {
+    slug: 'plant-machinery',
+    title: 'Plant & Machinery',
+    subtitle: 'Long-life magnetic and rugged IP-rated asset trackers for trailers and excavators.',
+    href: '/vehicles/plant-machinery',
+    tag: 'Rugged Asset Pods',
+    icon: Cog,
+    categories: ['Asset & Plant', 'Magnetic GPS', 'Fleet & Haulage'],
+  },
+];
+
+const INSTALLATION_STEPS = [
+  {
+    step: '01',
+    title: 'Find your protection',
+    description: 'Use the Vehicle Protection Finder or browse by category to match Thatcham S5/S7, Ghost-II, or self-install units.',
+  },
+  {
+    step: '02',
+    title: 'Select your product',
+    description: 'Compare verified hardware specifications, included subscriptions, and fitting options with transparent pricing.',
+  },
+  {
+    step: '03',
+    title: 'Arrange installation',
+    description: 'Choose Bradford BD9 workshop fitting, UK mobile engineer scheduling, or direct dispatch for self-install trackers.',
+  },
+  {
+    step: '04',
+    title: 'Get protected',
+    description: 'Track your booking status online and receive your certification documentation upon completion.',
+  },
+];
 
 export default function HomePage() {
-  const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
-  const [counts, setCounts] = useState({ without: 34, with: 8 });
+  const [counts, setCounts] = useState({ total: 0, without: 0, with: 0 });
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [productsError, setProductsError] = useState('');
   const [certs, setCerts] = useState<CertificateItem[]>([]);
+  const [featuredTab, setFeaturedTab] = useState<'all' | 'with' | 'without'>('all');
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
-  const [regInput, setRegInput] = useState('');
-  const [postcodeInput, setPostcodeInput] = useState('BD9 4JB');
 
-  useEffect(() => {
-    apiFetch<{ items: Product[]; withoutInstallCount: number; withInstallCount: number }>('/products')
-      .then((res) => {
-        setProducts(res.items);
-        setCounts({ without: res.withoutInstallCount, with: res.withInstallCount });
-      })
-      .catch(() => {});
-
-    apiFetch<CertificateItem[]>('/certificates')
-      .then(setCerts)
-      .catch(() => {});
+  const loadHomepageData = useCallback(async () => {
+    setLoadingProducts(true);
+    setProductsError('');
+    try {
+      const [prodRes, certRes] = await Promise.all([
+        apiFetch<{ items: Product[]; total: number; withoutInstallCount: number; withInstallCount: number }>('/products'),
+        apiFetch<CertificateItem[]>('/certificates').catch(() => [] as CertificateItem[]),
+      ]);
+      setProducts(prodRes.items || []);
+      setCounts({
+        total: prodRes.total || prodRes.items?.length || 0,
+        without: prodRes.withoutInstallCount || 0,
+        with: prodRes.withInstallCount || 0,
+      });
+      setCerts(certRes || []);
+    } catch {
+      setProductsError('Unable to load catalogue products right now. Please try again.');
+    } finally {
+      setLoadingProducts(false);
+    }
   }, []);
 
-  const handleRegCheck = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = regInput.trim();
-    router.push(q ? `/products?install=with&q=${encodeURIComponent(q)}` : '/products?install=with');
-  };
+  const pageRef = useRef<HTMLDivElement>(null);
 
-  const featuredWithInstall = products.filter((p) => p.installRequired).slice(0, 4);
-  const featuredWithoutInstall = products.filter((p) => !p.installRequired).slice(0, 4);
+  useEffect(() => {
+    loadHomepageData();
+  }, [loadHomepageData]);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.vehicle-card', {
+          y: 18,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.vehicle-grid', start: 'top 84%', once: true },
+        });
+        gsap.from('.trust-card', {
+          y: 16,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.trust-grid', start: 'top 84%', once: true },
+        });
+      }, pageRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
+  }, []);
+
+  useEffect(() => {
+    if (loadingProducts) return;
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.featured-card-wrap',
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.4, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' },
+        );
+      }, pageRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
+  }, [loadingProducts, featuredTab]);
+
+  const featuredProducts = products
+    .filter((p) => {
+      if (featuredTab === 'with') return p.installRequired;
+      if (featuredTab === 'without') return !p.installRequired;
+      return true;
+    })
+    .slice(0, 4);
 
   return (
-    <div className="bg-white">
-      {/* Conversion-First Hero */}
-      <section className="border-b border-slate-200 bg-gradient-to-br from-slate-50 via-white to-blue-50/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
-              <ShieldCheck className="w-4 h-4" />
-              Thatcham S5/S7 • Autowatch Ghost-II • GlobalMetrics Verified
-            </div>
+    <div ref={pageRef} className="bg-white text-[#1E293B]">
+      {/* Section 3: Signature White-First Automotive Hero */}
+      <HeroShowcase totalCount={counts.total} withoutCount={counts.without} />
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
-              Smarter GPS Tracking for{' '}
-              <span className="text-blue-600">10-Truck Fleets</span> &amp; High-Value Vehicles.
-            </h1>
+      {/* Section 4: Interactive Vehicle Protection Finder */}
+      <VehicleProtectionFinder />
 
-            <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
-              Samsara-grade live haulage telemetry, {counts.without}+ self-install magnetic &amp; OBD trackers, and
-              nationwide mobile fitting for ScorpionTrack S5+ and Ghost-II immobilisers.
-            </p>
-
-            {/* Instant UK Reg & Postcode Compatibility Bar */}
-            <form
-              onSubmit={handleRegCheck}
-              className="bg-white p-2 rounded-2xl border border-slate-200 shadow-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl"
-            >
-              <div className="flex items-center flex-1 bg-amber-300/20 border border-amber-300 rounded-xl px-3 py-2">
-                <span className="text-[10px] font-extrabold bg-blue-700 text-white px-1.5 py-0.5 rounded mr-2">
-                  UK
-                </span>
-                <input
-                  value={regInput}
-                  onChange={(e) => setRegInput(e.target.value.toUpperCase())}
-                  placeholder="ENTER REG (e.g. BD23 KLP)"
-                  className="bg-transparent text-sm font-bold text-slate-900 placeholder:text-slate-400 uppercase outline-none w-full"
-                />
-              </div>
-              <input
-                value={postcodeInput}
-                onChange={(e) => setPostcodeInput(e.target.value.toUpperCase())}
-                placeholder="POSTCODE"
-                className="sm:w-28 px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 whitespace-nowrap"
-              >
-                <Search className="w-4 h-4" /> Check &amp; Quote
-              </button>
-            </form>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+      {/* Section 5: Explore by Vehicle */}
+      <section aria-labelledby="vehicles-heading" className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <SectionHeader
+            eyebrow="Explore by Vehicle"
+            title="Tailored protection for every vehicle class"
+            description="Select your vehicle category to view compatible Thatcham-approved trackers, immobilisers, and asset hardware."
+            action={
               <Link
-                href="/products?install=without"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 whitespace-nowrap"
+                href="/products"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
               >
-                <PackageCheck className="w-4 h-4 text-emerald-400" />
-                {counts.without}+ Self-Install Trackers
+                View all products <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-              <Link
-                href="/products?install=with"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 whitespace-nowrap"
-              >
-                <Wrench className="w-4 h-4 text-blue-600" />
-                Fitted Systems ({counts.with})
-              </Link>
-              <Link
-                href="/fleet-tracking"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:underline px-2 whitespace-nowrap"
-              >
-                <Truck className="w-4 h-4" /> 10-Truck Live Demo →
-              </Link>
-            </div>
-          </div>
+            }
+          />
 
-          {/* Right Column: Live Telemetry & Security Preview Card */}
-          <div className="lg:col-span-5">
-            <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-xl border border-slate-800 space-y-5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-                  <Radio className="w-3.5 h-3.5 animate-pulse" /> LIVE FLEET FEED
-                </span>
-                <span className="text-[11px] text-slate-400 font-mono">10/10 UNITS ONLINE</span>
-              </div>
-
-              <div className="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/70 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-slate-400">Active Haulage Corridor</div>
-                    <div className="font-bold text-base">VLT-HGV-01 • YX72 VLT</div>
+          <div className="vehicle-grid mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {VEHICLE_CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              const matchCount = products.filter((p) => cat.categories.includes(p.category)).length;
+              return (
+                <Link
+                  key={cat.slug}
+                  href={cat.href}
+                  className="vehicle-card group rounded-2xl border border-[#E2E8F0] bg-white hover:border-[#2563EB]/60 hover:bg-[#F8FAFC] hover:shadow-sm p-6 flex flex-col justify-between gap-5 transition-all"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-block text-[11px] font-semibold text-[#2563EB] bg-[#EFF6FF] px-2.5 py-1 rounded-md">
+                        {cat.tag}
+                      </span>
+                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#0B1220] group-hover:text-[#2563EB] group-hover:border-[#2563EB]/40 transition-colors">
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <h3 className="font-display font-bold text-lg text-[#0B1220] group-hover:text-[#2563EB] transition-colors">
+                      {cat.title}
+                    </h3>
+                    <p className="text-sm text-[#64748B] leading-relaxed">{cat.subtitle}</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">
-                    56 mph • Moving
-                  </span>
-                </div>
-                <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
-                  <div className="h-full w-3/4 bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" />
-                </div>
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span>M62 J26 Chain Bar (Bradford → Leeds)</span>
-                  <span>Fuel 82%</span>
-                </div>
-              </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1220] group-hover:text-[#2563EB]">
+                      Browse {cat.title.split(' ')[0]} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    {matchCount > 0 && (
+                      <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
+                        {matchCount} systems
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-800/60 rounded-xl p-3.5 border border-slate-700/60">
-                  <Lock className="w-4 h-4 text-blue-400 mb-1.5" />
-                  <div className="text-xs font-bold">Ghost-II Immobiliser</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Zero RF • 20-Press PIN</div>
-                </div>
-                <div className="bg-slate-800/60 rounded-xl p-3.5 border border-slate-700/60">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 mb-1.5" />
-                  <div className="text-xs font-bold">Thatcham S5+ SVR</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">24/7 Police Liaison</div>
-                </div>
-              </div>
+      {/* Section 6: Discover Security Solutions */}
+      <BentoSolutionsSection withCount={counts.with} withoutCount={counts.without} />
+
+      {/* Section 7: Featured Existing Products */}
+      <section aria-labelledby="featured-heading" className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <SectionHeader
+              eyebrow="Live Catalogue"
+              title="Featured security hardware"
+              description="Retrieved directly from the Veltrackers catalogue with live stock status and verified pricing."
+            />
+
+            <div className="inline-flex p-1 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] self-start">
+              {[
+                { key: 'all', label: 'All Featured' },
+                { key: 'with', label: 'Fitted Systems' },
+                { key: 'without', label: 'Self-Install' },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setFeaturedTab(tab.key as 'all' | 'with' | 'without')}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    featuredTab === tab.key
+                      ? 'bg-white text-[#0B1220] shadow-xs border border-[#E2E8F0]'
+                      : 'text-[#64748B] hover:text-[#0B1220]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Trust & Payment Strip */}
-      <section className="border-b border-slate-200 bg-white py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-slate-500">
-          <div className="flex items-center gap-1.5 text-slate-800">
-            <Star className="w-4 h-4 text-emerald-500 fill-emerald-500" />
-            <span>4.9/5 Trustpilot Rated • Bradford BD9 4JB</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-5">
-            <span>THATCHAM S5 &amp; S7</span>
-            <span>TASSA AUTHORISED</span>
-            <span>GLOBALMETRICS CERTIFIED</span>
-            <span>STRIPE • KLARNA • CLEARPAY</span>
-          </div>
-        </div>
-      </section>
+          {productsError && <ErrorRecoveryBanner message={productsError} onRetry={loadHomepageData} />}
 
-      {/* Live 10-Truck Fleet & Haulage Showcase */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">FLEET &amp; HAULAGE</p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              Live 10-Truck Location &amp; Telemetry Map
-            </h2>
-          </div>
-          <Link
-            href="/fleet-tracking"
-            className="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
-          >
-            Open Full Fleet Console <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <FleetLiveMap compact />
-      </section>
-
-      {/* With Installation Section */}
-      <section className="bg-slate-50 border-y border-slate-200 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                INVISITRACK MOBILE &amp; GARAGE FITTING
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-                With Professional Installation
-              </h2>
+          {loadingProducts ? (
+            <ProductSkeletonGrid count={4} />
+          ) : featuredProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {featuredProducts.map((product) => (
+                <div key={product.id} className="featured-card-wrap">
+                  <HomepageProductCard product={product} onOrderClick={setModalProduct} />
+                </div>
+              ))}
             </div>
-            <Link
-              href="/products?install=with"
-              className="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
-            >
-              View All Installed Systems ({counts.with}) <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featuredWithInstall.map((p) => (
-              <ProductCard key={p.id} product={p} onOrderClick={setModalProduct} />
-            ))}
+          ) : (
+            !productsError && (
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 text-center text-sm text-[#64748B]">
+                No featured products matched this filter.{' '}
+                <Link href="/products" className="text-[#2563EB] font-semibold hover:underline">
+                  Browse the full catalogue
+                </Link>
+                .
+              </div>
+            )
+          )}
+
+          <div className="flex justify-center pt-2">
+            <SecondaryLinkButton href="/products">
+              Browse All {counts.total > 0 ? `${counts.total} ` : ''}Security Products <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </SecondaryLinkButton>
           </div>
         </div>
       </section>
 
-      {/* Without Installation Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-              SELF-INSTALL &amp; MAGNETIC TRACKERS
+      {/* Section 8: Professional Installation Experience */}
+      <InstallationJourneySection steps={INSTALLATION_STEPS} />
+
+      {/* Section 9: Interactive Fleet Demonstration */}
+      <section aria-labelledby="fleet-demo-heading" className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <SectionHeader
+              eyebrow="Interactive Fleet Demonstration"
+              title="Explore real-time telematics on our 10-truck UK demo"
+              description="Simulated demonstration telemetry along UK haulage corridors. Private customer fleets require authenticated staff access."
+            />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EFF6FF] border border-blue-200 text-[#1D4ED8] text-xs font-semibold self-start">
+              <Radio className="w-3.5 h-3.5" aria-hidden="true" /> Synthetic Demo Mode
+            </span>
+          </div>
+
+          <FleetLiveMap compact mode="demo" />
+        </div>
+      </section>
+
+      {/* Section 10: Commercial & Fleet Solutions */}
+      <section aria-labelledby="commercial-heading" className="bg-[#F8FAFC] border-y border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6">
+            <div className="group rounded-3xl bg-white border border-[#E2E8F0] shadow-sm hover:shadow-md transition-all overflow-hidden">
+              <img
+                src="/images/vel06/commercial-fleet-white.jpg"
+                alt="Modern commercial van in pearl-white studio representing Veltrackers fleet hardware"
+                className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-500"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 space-y-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Commercial &amp; Fleet
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              Without Installation ({counts.without}+ Units)
+            <h2 id="commercial-heading" className="font-display text-2xl sm:text-3xl font-bold text-[#0B1220]">
+              Hardware &amp; visibility built for vans, HGVs, and plant
             </h2>
+            <p className="text-sm sm:text-base text-[#64748B] leading-relaxed">
+              Equip commercial vans, trailers, and plant assets with hardwired 12V/24V gateways, OBD-II units, and
+              long-life magnetic pods—supported by centralised booking and installation management.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                href="/vehicles/vans"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
+              >
+                Explore Van &amp; Fleet Units <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+              <SecondaryLinkButton href="/contact">Request Fleet Quote</SecondaryLinkButton>
+            </div>
           </div>
-          <Link
-            href="/products?install=without"
-            className="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
-          >
-            Filter All {counts.without}+ Self-Install Trackers <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {featuredWithoutInstall.map((p) => (
-            <ProductCard key={p.id} product={p} onOrderClick={setModalProduct} />
-          ))}
         </div>
       </section>
 
-      {/* GlobalMetrics & Certifications */}
-      <section className="bg-slate-50 border-t border-slate-200 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-600">VERIFIED COMPLIANCE</p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-                GlobalMetrics &amp; Thatcham Certifications
-              </h2>
-            </div>
-            <Link
-              href="/certifications"
-              className="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
-            >
-              View All Certificates <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {certs.map((c) => (
-              <div key={c.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                  <Award className="w-6 h-6 text-blue-600" />
-                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                    {c.code}
-                  </span>
+      {/* Section 11: Trust, Certification & Customer Support */}
+      <section aria-labelledby="trust-heading" className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-10">
+          <SectionHeader
+            eyebrow="Compliance & Support"
+            title="Verified standards and direct specialist support"
+            description="Every system is backed by recognised certification standards and our Bradford BD9 workshop team."
+          />
+
+          <div className="trust-grid grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {certs.length > 0 ? (
+                certs.slice(0, 4).map((cert) => (
+                  <div
+                    key={cert.id}
+                    className="trust-card rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 space-y-2 hover:border-[#2563EB]/40 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#2563EB]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Award className="w-4 h-4" aria-hidden="true" />
+                        {cert.issuer}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#64748B]">{cert.code}</span>
+                    </div>
+                    <h3 className="font-display font-bold text-sm text-[#0B1220]">{cert.title}</h3>
+                    <p className="text-xs text-[#64748B] leading-relaxed">{cert.scope}</p>
+                  </div>
+                ))
+              ) : (
+                <div className="sm:col-span-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <h3 className="font-display font-bold text-base text-[#0B1220]">
+                      Thatcham, TASSA &amp; UKCA Compliance
+                    </h3>
+                    <p className="text-sm text-[#64748B]">
+                      View full certification documentation and insurer guidance.
+                    </p>
+                  </div>
+                  <SecondaryLinkButton href="/certifications">View Certificates</SecondaryLinkButton>
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm mb-1">{c.title}</h3>
-                <p className="text-xs text-slate-500 mb-3">{c.scope}</p>
-                <div className="text-[11px] text-slate-400 border-t border-slate-100 pt-2">
-                  Issuer: {c.issuer} • Valid to {c.validUntil}
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <h3 className="font-display font-bold text-lg text-[#0B1220]">Need help choosing?</h3>
+                <p className="text-sm text-[#64748B] leading-relaxed">
+                  Speak directly with our Bradford BD9 team for vehicle compatibility or quotation support.
+                </p>
+                <div className="space-y-2 pt-1 text-sm text-[#0B1220]">
+                  <a href="tel:+447845991999" className="flex items-center gap-2 font-mono font-semibold hover:text-[#2563EB]">
+                    <Phone className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+                    07845 991999
+                  </a>
+                  <p className="flex items-start gap-2 text-xs text-[#64748B]">
+                    <MapPin className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+                    Highfield Garage, Frizinghall Road, Bradford BD9 4JB
+                  </p>
                 </div>
               </div>
-            ))}
+              <div className="grid grid-cols-2 gap-2.5">
+                <SecondaryLinkButton href="/track" className="text-xs px-3">
+                  Track Booking
+                </SecondaryLinkButton>
+                <Link
+                  href="/contact"
+                  className="min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors"
+                >
+                  Contact Us
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <QuoteOrderModal
-        isOpen={Boolean(modalProduct)}
-        onClose={() => setModalProduct(null)}
-        product={modalProduct}
-      />
+      {/* Section 12: FAQ */}
+      <HomepageFaqSection />
+
+      {/* Existing Booking & Quote Modal */}
+      {modalProduct && (
+        <QuoteOrderModal
+          isOpen={Boolean(modalProduct)}
+          product={modalProduct}
+          onClose={() => setModalProduct(null)}
+        />
+      )}
     </div>
   );
 }

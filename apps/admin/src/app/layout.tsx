@@ -4,6 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'VELTRACKERS Admin & CRM',
   description: 'InvisiTrack Operations, Inventory, Booking & Live Fleet Platform',
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

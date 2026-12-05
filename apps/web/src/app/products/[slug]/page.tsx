@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -11,23 +12,23 @@ const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   'can-phantom-immobiliser-installed': 's5-ghost-x-series-immobiliser',
 };
 
-async function getProduct(slug: string): Promise<Product | null> {
+const getProduct = cache(async (slug: string): Promise<Product | null> => {
   const urls = [
-    `${API_BASE}/products/${encodeURIComponent(slug)}`,
     ...(API_BASE.includes('localhost')
       ? [`${API_BASE.replace('localhost', '127.0.0.1')}/products/${encodeURIComponent(slug)}`]
       : []),
+    `${API_BASE}/products/${encodeURIComponent(slug)}`,
   ];
   for (const url of urls) {
     try {
       const res = await fetch(url, { cache: 'no-store' });
       if (res.ok) return res.json();
     } catch {
-      // try next URL (e.g. IPv4 127.0.0.1 fallback on Windows SSR)
+      // try next URL
     }
   }
   return null;
-}
+});
 
 export async function generateMetadata({
   params,
@@ -43,8 +44,8 @@ export async function generateMetadata({
     title: `${product.name} (£${product.sellPrice}) | VELTRACKERS`,
     description: `${product.summary} ${product.certification}. ${
       product.installRequired
-        ? '3-day UK mobile fitting available.'
-        : 'Next-day UK dispatch, self-install.'
+        ? 'Professional UK fitting available.'
+        : 'Self-install GPS hardware.'
     }`,
     alternates: {
       canonical: `/products/${product.slug}`,
@@ -72,13 +73,15 @@ export default async function ProductDetailPage({
     return <ProductDetailFallback slug={slug} />;
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3005';
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || '';
+  const isLocalSite = !configuredSiteUrl || configuredSiteUrl.includes('localhost') || configuredSiteUrl.includes('127.0.0.1');
+  const originPrefix = isLocalSite ? '' : configuredSiteUrl;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     sku: product.sku,
-    image: (product.images || [product.imageUrl]).map((img) => `${siteUrl}${img}`),
+    image: (product.images || [product.imageUrl]).map((img) => `${originPrefix}${img}`),
     description: product.summary,
     brand: {
       '@type': 'Brand',
@@ -86,17 +89,12 @@ export default async function ProductDetailPage({
     },
     offers: {
       '@type': 'Offer',
-      url: `${siteUrl}/products/${product.slug}`,
+      url: `${originPrefix}/products/${product.slug}`,
       priceCurrency: 'GBP',
       price: product.sellPrice.toFixed(2),
       availability: product.inStock
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
-    },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '48',
     },
   };
 

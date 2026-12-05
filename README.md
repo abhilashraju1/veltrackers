@@ -4,7 +4,7 @@ Cloudflare Workers + D1 + Next.js (`@opennextjs/cloudflare`) 3-App Monorepo.
 
 ## Project Structure
 - `apps/web` — **Public Storefront** (`http://localhost:3005` / `veltrackers.co.uk`) — Products, Vehicles, Booking, Track Booking (`/track`), Quote, Invoice, Feedback (zero admin routes/links)
-- `apps/admin` — **Admin & CRM Portal** (`http://localhost:3006` / `admin.veltrackers.co.uk`) — Staff Login (`admin@onine.in` / `password`), Leads, Orders, Installations, Inventory Console, Live Fleet
+- `apps/admin` — **Admin & CRM Portal** (`http://localhost:3006` / `admin.veltrackers.co.uk`) — Staff Login, Leads, Orders, Installations, Inventory Console, Live Fleet
 - `apps/api` — **Hono + Cloudflare D1 Backend API** (`http://localhost:4500` / `api.veltrackers.co.uk`) — Shared REST API with HMAC-SHA256 admin auth & `DRAFT` product filtering
 - `apps/api/migrations` — D1 SQLite migrations & seed data (`0001_init.sql`, `0002_seed.sql`, `0003_inventory_booking.sql`)
 
@@ -30,8 +30,32 @@ npm run dev:admin
 ```
 
 - **Public Storefront**: `http://localhost:3005` (Booking tracker: `http://localhost:3005/track`)
-- **Admin & CRM Portal**: `http://localhost:3006` (`admin@onine.in` / `password`)
+- **Admin & CRM Portal**: `http://localhost:3006` (sign in with provisioned staff credentials; requires `AUTH_SECRET` in `apps/api/.dev.vars` or Cloudflare Secrets and PBKDF2-migrated staff passwords)
 - **API Health**: `http://localhost:4500/api/health`
+
+### Isolated UAT, Dev & Automated Regression Launchers (Windows PowerShell)
+
+Environment build outputs are isolated automatically (`distDir` in `next.config.mjs`: `.next` for Dev/Prod, `.next-test` for Test, `.next-uat` for UAT) so Dev (`4500`/`3005`/`3006`), Test (`4599`/`3095`/`3096`), and UAT (`4699`/`3195`/`3196`) can run simultaneously without overwriting each other's build artifacts:
+
+```powershell
+# Start isolated UAT (Web 3195, Admin 3196, API 4699; preserves UAT DB edits)
+powershell -ExecutionPolicy Bypass -File scripts/uat-start.ps1
+
+# Stop isolated UAT
+powershell -ExecutionPolicy Bypass -File scripts/uat-stop.ps1
+
+# Start / stop normal local development safely (4500/3005/3006)
+powershell -ExecutionPolicy Bypass -File scripts/dev-start.ps1
+powershell -ExecutionPolicy Bypass -File scripts/dev-stop.ps1
+
+# Run full isolated automated regression suite (after starting Test servers on 4599/3095/3096)
+node --test --test-concurrency=1 tests/*.test.mjs
+
+# Open the Final Owner UAT Screenshot Gallery
+Start-Process docs\design\vel15-uat\index.html
+```
+
+See [docs/VELTRACKERS_OWNER_MANUAL_TESTING_GUIDE.md](docs/VELTRACKERS_OWNER_MANUAL_TESTING_GUIDE.md) for synthetic UAT staff accounts and customer booking walkthroughs.
 
 ### Local Cloudflare Worker Preview (Optional)
 ```powershell

@@ -23,16 +23,8 @@ This project is pre-configured for **Cloudflare Workers + Cloudflare D1 + Next.j
   2. `0002_seed.sql` — Initial data (130 products, 10 fleet trucks, 4 certificates, CRM sample records, and 5 staff users)
   3. `0003_inventory_booking.sql` — Inventory stock/capacity columns + `installers` (3 seeded engineers), `bookings`, `invoices`, `feedback`, `email_logs`
 
-### Default Seeded Staff Logins (`/crm`)
-| Email | Password | Role |
-|---|---|---|
-| `admin@onine.in` | `password` | `OWNER_ADMIN` |
-| `naeem@veltrackers.co.uk` | `password` | `OWNER_ADMIN` |
-| `vikas@veltrackers.co.uk` | `password` | `PLATFORM_ADMIN` |
-| `william@veltrackers.co.uk` | `password` | `OFFICE_ADMIN` |
-| `hassan@veltrackers.co.uk` | `password` | `INSTALLER_OWN` |
-
-*(Change these passwords in D1 or before public launch.)*
+### Staff Authentication & Secrets
+Staff accounts must be provisioned with PBKDF2-SHA256 hashed passwords (`pbkdf2_sha256$...`), and `AUTH_SECRET` must be configured via `wrangler secret put AUTH_SECRET` before public launch. Do not use default or plaintext passwords in production.
 
 ---
 

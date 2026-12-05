@@ -1,0 +1,83 @@
+/* VELTRACKERS Design System Tokens — VEL.03 Isolated Preview Only */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  /* Core Brand Palette */
+  --vt-navy-950: #0B1220;
+  --vt-graphite-800: #1E293B;
+  --vt-blue-600: #2563EB;
+  --vt-blue-700: #1D4ED8;
+  --vt-emerald-500: #10B981;
+  --vt-emerald-700: #047857;
+  --vt-pearl-50: #F8FAFC;
+
+  /* Light Surfaces & Borders */
+  --vt-bg-canvas: #F8FAFC;
+  --vt-bg-surface: #FFFFFF;
+  --vt-bg-subtle: #F1F5F9;
+  --vt-border-subtle: #E2E8F0;
+  --vt-border-strong: #CBD5E1;
+
+  /* Text */
+  --vt-text-primary: #0B1220;
+  --vt-text-secondary: #334155;
+  --vt-text-muted: #64748B;
+
+  /* Semantic */
+  --vt-success: #047857;
+  --vt-success-bg: #ECFDF5;
+  --vt-warning: #B45309;
+  --vt-warning-bg: #FFFBEB;
+  --vt-danger: #B91C1C;
+  --vt-danger-bg: #FEF2F2;
+  --vt-info: #1D4ED8;
+  --vt-info-bg: #EFF6FF;
+
+  /* Focus & Motion */
+  --vt-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.45);
+  --vt-radius-sm: 6px;
+  --vt-radius-md: 10px;
+  --vt-radius-lg: 16px;
+  --vt-radius-xl: 20px;
+
+  --vt-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --vt-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --vt-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--vt-font-sans);
+  background: var(--vt-bg-canvas);
+  color: var(--vt-text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--vt-font-display);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.font-mono, .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: var(--vt-font-mono);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--vt-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

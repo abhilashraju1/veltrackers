@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELTRACKERS — VEL.04 Interactive Mockup Explorer</title>
+  <link rel="stylesheet" href="./shared.css" />
+  <style>
+    .explorer-shell { display: grid; grid-template-columns: 290px 1fr; min-height: 100vh; }
+    @media (max-width: 900px) { .explorer-shell { grid-template-columns: 1fr; } }
+    .explorer-nav { background: #0B1220; color: #F8FAFC; padding: 20px 16px; border-right: 1px solid rgba(255,255,255,0.1); }
+    .nav-group { margin-top: 18px; }
+    .nav-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94A3B8; margin-bottom: 8px; font-weight: 700; }
+    .screen-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #CBD5E1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .screen-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .screen-btn.active { background: #2563EB; color: #fff; font-weight: 600; }
+    .explorer-stage { display: flex; flex-direction: column; background: #E2E8F0; }
+    .stage-toolbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid #CBD5E1;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vp-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vp-btn { min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .vp-btn.active { background: #0B1220; color: #fff; border-color: #0B1220; }
+    .frame-wrap { flex: 1; padding: 16px; display: flex; justify-content: center; overflow: auto; }
+    iframe {
+      background: #fff;
+      border: 1px solid #94A3B8;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(11,18,32,0.14);
+      height: calc(100vh - 135px);
+      min-height: 620px;
+      transition: width 200ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="vt-sim-banner">
+    VEL.04 INTERACTIVE MOCKUP EXPLORER — CONCEPT C (AUTOMOTIVE LUXURY &amp; ENTERPRISE) — SIMULATED DATA ONLY — NO LIVE API/DB CONNECTION
+  </div>
+  <div class="explorer-shell">
+    <aside class="explorer-nav" aria-label="Mockup Screens">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong class="font-display" style="font-size:18px;">VELTRACKERS</strong>
+        <span class="vt-badge vt-badge-dark">VEL.04</span>
+      </div>
+      <p style="font-size:12px;color:#94A3B8;margin:6px 0 0;">Design Baseline: Concept C • Review Ready</p>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Public Storefront</div>
+        <button class="screen-btn active" onclick="loadScreen('vel04a-homepage.html', 'VEL.04A — Homepage &amp; Mega-Menu', this)"><span>04A Homepage &amp; Nav</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+        <button class="screen-btn" onclick="loadScreen('vel04b-catalogue.html', 'VEL.04B — Product Catalogue', this)"><span>04B Catalogue</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+        <button class="screen-btn" onclick="loadScreen('vel04c-pdp-compare.html', 'VEL.04C — PDP &amp; Compare', this)"><span>04C PDP &amp; Compare</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Customer Journeys</div>
+        <button class="screen-btn" onclick="loadScreen('vel04d-booking.html', 'VEL.04D — Guided Booking &amp; Quotes', this)"><span>04D Guided Booking</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+        <button class="screen-btn" onclick="loadScreen('vel04e-tracking.html', 'VEL.04E — Tracking &amp; Support', this)"><span>04E Track &amp; Support</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Admin, CRM &amp; Ops</div>
+        <button class="screen-btn" onclick="loadScreen('vel04f-admin-shell.html', 'VEL.04F — Admin App Shell', this)"><span>04F Admin Shell</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+        <button class="screen-btn" onclick="loadScreen('vel04g-admin-crm.html', 'VEL.04G — Dashboard &amp; CRM', this)"><span>04G Dashboard &amp; CRM</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+        <button class="screen-btn" onclick="loadScreen('vel04h-admin-ops.html', 'VEL.04H — Orders, Inventory &amp; Finance', this)"><span>04H Ops &amp; Inventory</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Field &amp; Fleet</div>
+        <button class="screen-btn" onclick="loadScreen('vel04i-installer.html', 'VEL.04I — Mobile Installer Workspace', this)"><span>04I Installer Mobile</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+        <button class="screen-btn" onclick="loadScreen('vel04j-fleet.html', 'VEL.04J — Fleet Control Centre', this)"><span>04J Fleet Control</span><span class="vt-badge vt-badge-dark">Ready</span></button>
+      </div>
+    </aside>
+
+    <section class="explorer-stage">
+      <div class="stage-toolbar">
+        <div>
+          <strong id="active-title" style="font-size:14px;">VEL.04A — Homepage &amp; Mega-Menu</strong>
+          <span style="font-size:12px;color:#64748B;margin-left:8px;">Illustrative prototype</span>
+        </div>
+        <div class="vp-group" aria-label="Viewport Size">
+          <button class="vp-btn" onclick="setWidth('360px', this)">360px</button>
+          <button class="vp-btn" onclick="setWidth('390px', this)">390px</button>
+          <button class="vp-btn" onclick="setWidth('768px', this)">768px</button>
+          <button class="vp-btn" onclick="setWidth('1024px', this)">1024px</button>
+          <button class="vp-btn active" onclick="setWidth('100%', this)">Desktop (1440px+)</button>
+          <a id="open-tab-link" class="vp-btn" href="./vel04a-homepage.html" target="_blank" style="text-decoration:none;color:#2563EB;">Open Standalone ↗</a>
+        </div>
+      </div>
+      <div class="frame-wrap">
+        <iframe id="preview-frame" title="VEL.04 Mockup Preview" src="./vel04a-homepage.html" style="width:100%;"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function loadScreen(file, title, btn) {
+      document.getElementById('preview-frame').src = './' + file;
+      document.getElementById('open-tab-link').href = './' + file;
+      document.getElementById('active-title').textContent = title;
+      document.querySelectorAll('.screen-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setWidth(w, btn) {
+      document.getElementById('preview-frame').style.width = w;
+      document.querySelectorAll('.vp-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

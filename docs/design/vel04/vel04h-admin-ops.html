@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04H — Orders, Inventory &amp; Finance | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04H MOCKUP — INVENTORY CONSOLE, DELETE CONFIRMATION, INSTALLATION CALENDAR &amp; INVOICES (NO LIVE WRITES)</div>
+  <main class="vt-container" style="padding:24px 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <h1>Inventory, Orders &amp; Installation Calendar</h1>
+      <button class="vt-btn vt-btn-primary" type="button" onclick="VelModal.open('edit-modal')">+ New Product (Preview)</button>
+    </div>
+
+    <div class="vt-table-wrap" style="margin-top:18px;">
+      <table class="vt-table">
+        <thead><tr><th>SKU</th><th>Product</th><th>Status</th><th class="num">On Hand</th><th class="num">Reserved</th><th class="num">Price</th><th>Actions</th></tr></thead>
+        <tbody id="inv-body"></tbody>
+      </table>
+    </div>
+
+    <section class="vt-card" style="margin-top:20px;">
+      <h2 style="font-size:17px;margin-bottom:10px;">Installation Calendar &amp; Engineer Allocation</h2>
+      <div class="vt-grid-3">
+        <div class="vt-card" style="background:var(--vt-subtle);"><strong>09:00 • Hassan</strong><p style="font-size:12px;margin:4px 0 0;">BD23 KLP • Ghost-II (Bradford BD9)</p></div>
+        <div class="vt-card" style="background:var(--vt-subtle);"><strong>11:30 • Bilal</strong><p style="font-size:12px;margin:4px 0 0;">YX72 VLT • Scorpion S5 (Leeds)</p></div>
+        <div class="vt-card" style="background:var(--vt-subtle);"><strong>14:00 • Open Slot</strong><p style="font-size:12px;margin:4px 0 0;">Available for allocation</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="del-modal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="del-title">
+    <div class="vt-modal">
+      <h2 id="del-title">Confirm Product Deletion (DEF-U10 Fix)</h2>
+      <p id="del-desc" style="font-size:14px;color:var(--vt-text-2);margin:10px 0 18px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="vt-btn vt-btn-secondary" type="button" onclick="VelModal.close()">Cancel</button>
+        <button class="vt-btn vt-btn-danger" type="button" onclick="VelModal.close()">Confirm Delete (Simulated)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-modal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <div class="vt-modal">
+      <h2 id="edit-title">Product Editor (Simulated)</h2>
+      <div class="vt-field" style="margin:14px 0;"><label for="ed-name">Product Name</label><input id="ed-name" class="vt-input" value="ScorpionTrack Quantum3" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="vt-btn vt-btn-secondary" type="button" onclick="VelModal.close()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shared.js"></script>
+  <script>
+    document.getElementById('inv-body').innerHTML = window.VEL_PRODUCTS.map(p => `
+      <tr>
+        <td class="font-mono">${p.sku}</td>
+        <td><strong>${p.name}</strong></td>
+        <td><span class="vt-badge vt-badge-ok">${p.status}</span></td>
+        <td class="num">${p.qtyOnHand}</td>
+        <td class="num">${p.reservedQty}</td>
+        <td class="num">£${p.sellPrice}</td>
+        <td><button class="vt-btn vt-btn-danger" style="min-height:34px;padding:6px 10px;font-size:12px;" type="button" onclick="askDelete('${p.name}','${p.sku}')">Delete</button></td>
+      </tr>
+    `).join('');
+    function askDelete(name, sku) {
+      document.getElementById('del-desc').textContent = `Are you sure you want to delete ${name} (${sku})? Existing 138 products are protected.`;
+      VelModal.open('del-modal');
+    }
+  </script>
+</body>
+</html>

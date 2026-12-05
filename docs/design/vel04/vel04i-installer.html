@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04I — Mobile Installer Workspace | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04I MOCKUP — MOBILE ENGINEER WORKSPACE (CHECKLIST, PHOTOS &amp; SIGNATURE ARE PROPOSALS)</div>
+  <main class="vt-container" style="padding:20px;max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <span class="vt-badge vt-badge-info">INSTALLER_OWN</span>
+        <h1 style="font-size:22px;margin-top:6px;">Today's Assigned Jobs</h1>
+      </div>
+      <span class="font-mono" style="font-size:12px;color:var(--vt-muted);">Hassan</span>
+    </div>
+
+    <article class="vt-card" style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="font-mono" style="font-weight:700;color:var(--vt-blue-600);">DEMO-JOB-401 • 09:00</span>
+        <span id="job-status" class="vt-badge vt-badge-info">ASSIGNED</span>
+      </div>
+      <h2 style="font-size:18px;margin-top:8px;">TRACKER S5 plus and Ghost Immobiliser</h2>
+      <p style="font-size:13px;color:var(--vt-text-2);margin:6px 0;">Vehicle: <strong class="font-mono">BD23 KLP</strong> • Bradford BD9 4JB</p>
+
+      <div style="border-top:1px solid var(--vt-border);margin-top:14px;padding-top:14px;">
+        <span class="vt-badge vt-badge-proposed">PROPOSED DEC-11: PRE/POST-FIT CHECKLIST</span>
+        <div style="display:grid;gap:8px;margin-top:10px;font-size:13px;">
+          <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" checked /> 12V battery voltage verified</label>
+          <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" checked /> GPS &amp; CAN-Bus stealth lock verified</label>
+          <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" /> Customer handover &amp; PIN demo complete</label>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--vt-border);margin-top:14px;padding-top:14px;">
+        <span class="vt-badge vt-badge-proposed">PROPOSED DEC-12: PHOTO &amp; SIGNATURE</span>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button class="vt-btn vt-btn-secondary" type="button" onclick="alert('Simulated photo upload')">+ Add Photo</button>
+          <button class="vt-btn vt-btn-secondary" type="button" onclick="alert('Simulated signature pad')">Capture Signature</button>
+        </div>
+      </div>
+
+      <button class="vt-btn vt-btn-primary" style="width:100%;margin-top:16px;" type="button" onclick="completeJob()">Mark Installation Complete</button>
+    </article>
+  </main>
+  <script src="./shared.js"></script>
+  <script>
+    function completeJob() {
+      const b = document.getElementById('job-status');
+      b.className = 'vt-badge vt-badge-ok';
+      b.textContent = 'COMPLETE (INVOICE ISSUED)';
+    }
+  </script>
+</body>
+</html>

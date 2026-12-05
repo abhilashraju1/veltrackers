@@ -1,5 +1,12 @@
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4500/api';
+if (
+  (process.env.VELTRACKERS_ISOLATED_MODE === 'test' || process.env.VELTRACKERS_ISOLATED_MODE === 'uat') &&
+  (!process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_URL.includes(':4500'))
+) {
+  throw new Error(
+    `ISOLATION VIOLATION: NEXT_PUBLIC_API_URL must be explicitly set to the isolated ${process.env.VELTRACKERS_ISOLATED_MODE} API URL`,
+  );
+}
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4500/api';
 
 export const WEB_BASE =
   process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3005';
@@ -14,7 +21,7 @@ export interface Product {
   installRequired: boolean;
   certification: string;
   inStock: boolean;
-  costPrice: number;
+  costPrice?: number;
   sellPrice: number;
   wasPrice?: number;
   fittingFee: number;
@@ -58,6 +65,7 @@ export interface TruckTelemetry {
   fuelPct: number;
   lastPing: string;
   trail?: Array<[number, number]>;
+  trailPoints?: Array<{ lat: number; lng: number; speedMph: number; recordedAt: string }>;
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -74,7 +82,16 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(errText || `API Error ${res.status}`);
+    let msg = errText || `API Error ${res.status}`;
+    try {
+      const parsed = JSON.parse(errText);
+      if (parsed?.message) msg = parsed.message;
+    } catch {
+      // plain text error
+    }
+    const err: Error & { status?: number } = new Error(msg);
+    err.status = res.status;
+    throw err;
   }
   return res.json();
 }

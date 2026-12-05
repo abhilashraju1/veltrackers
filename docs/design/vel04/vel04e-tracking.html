@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04E — Customer Tracking &amp; Support | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+</head>
+<body>
+  <div class="vt-sim-banner">VEL.04E MOCKUP — CUSTOMER TRACKING, QUOTES, INVOICES &amp; SUPPORT (VERIFICATION FLOW PROPOSED FOR VEL.05)</div>
+  <main class="vt-container" style="padding:28px 20px;max-width:920px;">
+    <h1>Track Your Booking &amp; Installation</h1>
+    <form class="vt-card" style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;" onsubmit="event.preventDefault();document.getElementById('track-result').style.display='block';">
+      <div class="vt-field"><label for="t-id">Booking ID</label><input id="t-id" class="vt-input font-mono" value="DEMO-BK-8492" /></div>
+      <div class="vt-field"><label for="t-pc">Verification Postcode (Proposed)</label><input id="t-pc" class="vt-input font-mono" value="BD9 4JB" /></div>
+      <button class="vt-btn vt-btn-primary" type="submit">Verify &amp; Track</button>
+    </form>
+
+    <div id="track-result" class="vt-card" style="margin-top:20px;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+        <div>
+          <span class="font-mono" style="font-size:12px;color:var(--vt-blue-600);font-weight:700;">DEMO-BK-8492</span>
+          <h2 style="font-size:20px;">TRACKER S5 plus and Ghost Immobiliser</h2>
+        </div>
+        <span class="vt-badge vt-badge-info">ASSIGNED • HASSAN (OWN ENGINEER)</span>
+      </div>
+
+      <div class="vt-grid-2" style="margin-top:18px;">
+        <div class="vt-card" style="background:var(--vt-subtle);">
+          <h3 style="font-size:14px;">Installation Timeline</h3>
+          <ul style="font-size:13px;padding-left:18px;margin:8px 0 0;display:grid;gap:6px;">
+            <li><strong>Booked:</strong> Confirmed for 09:00</li>
+            <li><strong>Engineer Assigned:</strong> Hassan (Bradford BD9)</li>
+            <li><strong>Installation:</strong> Scheduled</li>
+            <li><strong>Certificate &amp; Feedback:</strong> Pending Completion</li>
+          </ul>
+        </div>
+        <div class="vt-card" style="background:var(--vt-subtle);">
+          <h3 style="font-size:14px;">Quote, Payment &amp; Support</h3>
+          <p style="font-size:13px;margin:8px 0;">Quote: <strong class="font-mono">DEMO-Q-1045</strong> • £998.00 (ISSUED)</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="vt-btn vt-btn-primary" type="button" onclick="VelModal.open('inv-modal')">View VAT Invoice</button>
+            <button class="vt-btn vt-btn-secondary" type="button" onclick="VelModal.open('fb-modal')">Leave Feedback</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="inv-modal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <div class="vt-modal">
+      <h2 id="inv-title">Illustrative VAT Invoice (DEMO-INV-01)</h2>
+      <p style="font-size:13px;color:var(--vt-text-2);">Net: £831.67 • VAT (20%): £166.33 • Total: <strong>£998.00</strong> • Status: <span class="vt-badge vt-badge-warn">ISSUED</span></p>
+      <button class="vt-btn vt-btn-secondary" type="button" onclick="VelModal.close()">Close</button>
+    </div>
+  </div>
+
+  <div id="fb-modal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="vt-modal">
+      <h2 id="fb-title">Customer Feedback (Policy-Compliant)</h2>
+      <p style="font-size:13px;color:var(--vt-text-2);">All 1–5 star ratings receive transparent review &amp; support options (no rating-gated redirection).</p>
+      <button class="vt-btn vt-btn-secondary" type="button" onclick="VelModal.close()">Close</button>
+    </div>
+  </div>
+  <script src="./shared.js"></script>
+</body>
+</html>

@@ -59,7 +59,11 @@ export default function CertificationsPage() {
       </div>
 
       {activeCert && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <div className="bg-white rounded-2xl border-4 border-double border-blue-200 shadow-2xl max-w-lg w-full p-8 space-y-5 relative">
             <button
               type="button"

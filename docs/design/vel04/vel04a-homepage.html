@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEL.04A — Homepage &amp; Navigation | VELTRACKERS</title>
+  <link rel="stylesheet" href="./shared.css" />
+  <style>
+    .nav-bar { background: #fff; border-bottom: 1px solid var(--vt-border); position: sticky; top: 0; z-index: 40; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .nav-links { display: flex; gap: 6px; align-items: center; }
+    .nav-trigger { background: none; border: none; padding: 10px 12px; font-weight: 600; font-size: 14px; color: var(--vt-navy-950); cursor: pointer; border-radius: 8px; min-height: 44px; }
+    .nav-trigger:hover, .nav-trigger[aria-expanded="true"] { background: var(--vt-subtle); color: var(--vt-blue-600); }
+    .nav-cta { display: flex; gap: 10px; align-items: center; }
+    .mobile-btn { display: none; }
+    @media (max-width: 900px) { .nav-links, .nav-cta { display: none; } .mobile-btn { display: inline-flex; } }
+    @media (max-width: 640px) { .hero { padding: 28px 0; } .hero h1 { font-size: 28px !important; } }
+    .mega-menu { display: none; position: absolute; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--vt-border); box-shadow: 0 20px 40px rgba(11,18,32,0.12); padding: 24px 0; }
+    .mega-menu.open { display: block; }
+    .hero { background: linear-gradient(135deg, #0B1220 0%, #1E293B 100%); color: #F8FAFC; padding: 48px 0; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+    .finder-panel { background: #fff; color: #0B1220; border-radius: 16px; padding: 18px; margin-top: 24px; }
+    .finder-grid { display: grid; grid-template-columns: 1fr 140px auto; gap: 10px; align-items: end; }
+    @media (max-width: 640px) { .finder-grid { grid-template-columns: 1fr; } }
+    .section { padding: 48px 0; }
+    .drawer { display: none; position: fixed; inset: 0; background: rgba(11,18,32,0.6); z-index: 80; }
+    .drawer.open { display: block; }
+    .drawer-panel { width: 300px; max-width: 85vw; height: 100%; background: #fff; padding: 20px; overflow-y: auto; }
+    .footer { background: #0B1220; color: #CBD5E1; padding: 40px 0; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="vt-skip">Skip to content</a>
+  <div class="vt-sim-banner">VEL.04A MOCKUP — CONCEPT C PUBLIC STOREFRONT (SIMULATED INTERACTIONS • EXISTING CATALOGUE ASSETS)</div>
+
+  <header class="nav-bar">
+    <div class="vt-container nav-inner">
+      <a href="./vel04a-homepage.html" class="font-display" style="font-size:20px;font-weight:800;color:#0B1220;text-decoration:none;">VELTRACKERS</a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <button class="nav-trigger" type="button" aria-expanded="false" onclick="toggleMega('trackers', this)">Trackers ▾</button>
+        <button class="nav-trigger" type="button" aria-expanded="false" onclick="toggleMega('vehicles', this)">By Vehicle ▾</button>
+        <a class="nav-trigger" style="text-decoration:none;" href="./vel04j-fleet.html">Fleet Demo</a>
+        <a class="nav-trigger" style="text-decoration:none;" href="./vel04e-tracking.html">Track Booking</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="vt-btn vt-btn-secondary" href="./vel04b-catalogue.html">Browse 138 Products</a>
+        <a class="vt-btn vt-btn-primary" href="./vel04d-booking.html">Book Fitting</a>
+      </div>
+      <button class="vt-btn vt-btn-secondary mobile-btn" type="button" aria-label="Open menu" onclick="openDrawer()">☰ Menu</button>
+    </div>
+
+    <div id="mega-panel" class="mega-menu" role="region" aria-label="Mega Menu">
+      <div class="vt-container vt-grid-3">
+        <div>
+          <strong style="font-size:12px;color:var(--vt-muted);text-transform:uppercase;">Professionally Fitted</strong>
+          <ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;font-size:14px;">
+            <li><a href="./vel04b-catalogue.html">Thatcham S5 &amp; S5+ Trackers</a></li>
+            <li><a href="./vel04b-catalogue.html">Thatcham S7 Insurance Trackers</a></li>
+            <li><a href="./vel04c-pdp-compare.html">Autowatch Ghost-II Immobiliser</a></li>
+          </ul>
+        </div>
+        <div>
+          <strong style="font-size:12px;color:var(--vt-muted);text-transform:uppercase;">Self-Install &amp; Fleet</strong>
+          <ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;font-size:14px;">
+            <li><a href="./vel04b-catalogue.html">Magnetic &amp; OBD-II Trackers</a></li>
+            <li><a href="./vel04b-catalogue.html">EV &amp; Haulage Telematics</a></li>
+            <li><a href="./vel04j-fleet.html">10-Truck Live Demo Map</a></li>
+          </ul>
+        </div>
+        <div class="vt-card" style="background:var(--vt-subtle);">
+          <span class="vt-badge vt-badge-ok">1–3 Day UK Mobile SLA</span>
+          <p style="font-size:13px;margin:8px 0 0;">Bradford BD9 Workshop &amp; Nationwide Thatcham-Approved Engineers.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="vt-container hero-grid">
+        <div>
+          <span class="vt-badge vt-badge-dark">THATCHAM S5/S7 • TASSA GHOST-II • GLOBALMETRICS VERIFIED</span>
+          <h1 style="font-size:40px;line-height:1.08;margin-top:14px;">Automotive Security Engineered for High-Value Vehicles &amp; Fleets.</h1>
+          <p style="color:#CBD5E1;margin-top:14px;font-size:16px;">138 verified security systems, nationwide mobile installation, and 5-second fleet telemetry.</p>
+          <form class="finder-panel" onsubmit="runFinder(event)">
+            <div class="finder-grid">
+              <div class="vt-field">
+                <label for="home-reg">UK Vehicle Registration</label>
+                <input id="home-reg" class="vt-reg-input" placeholder="BD23 KLP" value="BD23 KLP" />
+              </div>
+              <div class="vt-field">
+                <label for="home-pc">UK Postcode</label>
+                <input id="home-pc" class="vt-input font-mono" placeholder="BD9 4JB" value="BD9 4JB" />
+              </div>
+              <button class="vt-btn vt-btn-primary" type="submit">Find Protection</button>
+            </div>
+            <p id="finder-result" style="font-size:13px;color:var(--vt-success);font-weight:600;margin:10px 0 0;display:none;"></p>
+          </form>
+        </div>
+
+        <div class="vt-card" style="background:#1E293B;border-color:rgba(255,255,255,0.14);color:#F8FAFC;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="vt-badge vt-badge-dark">PUBLIC DEMO TELEMETRY</span>
+            <span class="font-mono" style="font-size:12px;color:#94A3B8;">10 DEMO UNITS</span>
+          </div>
+          <h2 style="font-size:18px;margin-top:14px;">M62 Haulage Corridor • DEMO-TRK-01</h2>
+          <p style="font-size:13px;color:#CBD5E1;margin:6px 0 14px;">56 mph • Moving • Fuel 84% • 5s Simulated Feed</p>
+          <img src="../../../apps/web/public/images/products/ev-fleet-unit.png" alt="EV Fleet GPS Unit" style="width:100%;height:150px;object-fit:contain;background:#0B1220;border-radius:12px;padding:12px;" />
+          <a href="./vel04j-fleet.html" class="vt-btn vt-btn-primary" style="width:100%;margin-top:14px;">Explore Fleet Demo →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="vt-container">
+        <div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <div>
+            <h2>Featured Existing Systems</h2>
+            <p style="color:var(--vt-muted);font-size:14px;margin:4px 0 0;">Representative products from our 138-SKU catalogue (prices &amp; images untouched).</p>
+          </div>
+          <a href="./vel04b-catalogue.html" class="vt-btn vt-btn-secondary">View Full Catalogue</a>
+        </div>
+        <div id="featured-grid" class="vt-grid-3"></div>
+      </div>
+    </section>
+
+    <section class="section" style="background:#fff;border-top:1px solid var(--vt-border);">
+      <div class="vt-container vt-grid-3">
+        <div class="vt-card"><span class="vt-badge vt-badge-ok">THATCHAM S5 / S7</span><h3 style="margin-top:10px;font-size:16px;">Insurer Approved</h3><p style="font-size:13px;color:var(--vt-text-2);margin-bottom:0;">24/7 Secure Operating Centre monitoring &amp; ADR driver tags.</p></div>
+        <div class="vt-card"><span class="vt-badge vt-badge-info">TASSA REGISTERED</span><h3 style="margin-top:10px;font-size:16px;">3-Day Mobile Fitting</h3><p style="font-size:13px;color:var(--vt-text-2);margin-bottom:0;">Bradford BD9 workshop or mobile engineer at your home/workplace.</p></div>
+        <div class="vt-card"><span class="vt-badge vt-badge-ok">GLOBALMETRICS</span><h3 style="margin-top:10px;font-size:16px;">Verified Compliance</h3><p style="font-size:13px;color:var(--vt-text-2);margin-bottom:0;">UKCA / CE / RED certified hardware with 24–36 month warranty.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="vt-container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;">
+      <div><strong style="color:#fff;">VELTRACKERS</strong> • Bradford BD9 4JB, West Yorkshire, UK</div>
+      <div>VEL.04A Static Prototype • Illustrative Demo Only</div>
+    </div>
+  </footer>
+
+  <div id="mobile-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <strong>VELTRACKERS</strong>
+        <button class="vt-btn vt-btn-secondary" type="button" onclick="closeDrawer()">✕</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <a class="vt-btn vt-btn-secondary" href="./vel04b-catalogue.html">Browse Catalogue</a>
+        <a class="vt-btn vt-btn-secondary" href="./vel04d-booking.html">Book Fitting</a>
+        <a class="vt-btn vt-btn-secondary" href="./vel04e-tracking.html">Track Booking</a>
+        <a class="vt-btn vt-btn-secondary" href="./vel04j-fleet.html">Fleet Demo</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shared.js"></script>
+  <script>
+    function toggleMega(key, btn) {
+      const panel = document.getElementById('mega-panel');
+      const isOpen = panel.classList.contains('open');
+      document.querySelectorAll('.nav-trigger').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      if (!isOpen) { panel.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+      else { panel.classList.remove('open'); }
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('mega-panel').classList.remove('open');
+        closeDrawer();
+      }
+    });
+    function openDrawer() { document.getElementById('mobile-drawer').classList.add('open'); }
+    function closeDrawer() { document.getElementById('mobile-drawer').classList.remove('open'); }
+    function runFinder(e) {
+      e.preventDefault();
+      const reg = document.getElementById('home-reg').value.trim().toUpperCase() || 'BD23 KLP';
+      const pc = document.getElementById('home-pc').value.trim().toUpperCase() || 'BD9 4JB';
+      const out = document.getElementById('finder-result');
+      out.style.display = 'block';
+      out.textContent = `Simulated match for ${reg} (${pc}): Own-engineer 1–3 day fitting available. Recommended: Thatcham S5 + Ghost-II.`;
+    }
+    document.getElementById('featured-grid').innerHTML = window.VEL_PRODUCTS.slice(0, 3).map(p => `
+      <article class="vt-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="vt-badge vt-badge-ok">${p.certification}</span>
+          <span class="font-mono" style="font-size:11px;color:var(--vt-muted);">${p.sku}</span>
+        </div>
+        <img src="${p.imageUrl}" alt="${p.name}" style="width:100%;height:150px;object-fit:contain;background:var(--vt-subtle);border-radius:10px;padding:10px;margin:12px 0;" />
+        <h3 style="font-size:16px;">${p.name}</h3>
+        <p style="font-size:12px;color:var(--vt-muted);margin:4px 0 12px;">${p.installRequired ? 'UK Mobile Fitting Included' : 'Self-Install Ready'} • ${p.subscriptionPlan}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong class="tabular" style="font-size:20px;">£${p.sellPrice}</strong>
+          <a href="./vel04c-pdp-compare.html" class="vt-btn vt-btn-primary">Configure</a>
+        </div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

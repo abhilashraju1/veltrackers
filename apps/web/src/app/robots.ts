@@ -1,15 +1,21 @@
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3005';
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || '';
+  const isLocal = !configuredUrl || configuredUrl.includes('localhost') || configuredUrl.includes('127.0.0.1');
+
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/crm'],
+        ...(isLocal
+          ? { disallow: '/' }
+          : {
+              allow: '/',
+              disallow: ['/crm', '/track', '/quote/', '/invoice/', '/feedback/'],
+            }),
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    ...(isLocal ? {} : { sitemap: `${configuredUrl}/sitemap.xml` }),
   };
 }

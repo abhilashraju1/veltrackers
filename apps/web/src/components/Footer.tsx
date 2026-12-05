@@ -1,54 +1,130 @@
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Phone, Mail, MapPin } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 text-slate-600">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
-        <div>
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <span className="font-bold text-slate-900">VELTRACKERS</span>
-          </div>
-          <p className="text-sm text-slate-500 leading-relaxed">
-            InvisiTrack UK Ltd • Highfield Garage, Frizinghall Road, Bradford BD9 4JB.
-            Fleet &amp; haulage live GPS, Thatcham S5/S7, and CAN-bus Ghost Immobilisers.
+    <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] text-[#1E293B]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="space-y-4">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-[#0B1220] text-white flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span className="font-display font-extrabold text-base tracking-tight text-[#0B1220]">
+              VEL<span className="text-[#2563EB]">TRACKERS</span>
+            </span>
+          </Link>
+          <p className="text-sm text-[#64748B] leading-relaxed">
+            InvisiTrack UK Ltd — Automotive GPS tracking, Thatcham S5/S7 approved security, CAN-bus immobilisers,
+            and commercial fleet hardware.
+          </p>
+          <p className="text-xs text-[#64748B] flex items-start gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+            <span>Highfield Garage, Frizinghall Road, Bradford BD9 4JB</span>
           </p>
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900 text-sm mb-3">Trackers &amp; Security</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/products?install=without" className="hover:text-blue-600">Self-Install Trackers</Link></li>
-            <li><Link href="/products?install=with" className="hover:text-blue-600">Fitted Systems</Link></li>
-            <li><Link href="/products/scorpiontrack-quantum-self-fit-gps-tracker" className="hover:text-blue-600">ScorpionTrack Quantum</Link></li>
-            <li><Link href="/products/scorpiontrack-driver-s5-vts-tracker-and-sterling-cat-2-immobiliser" className="hover:text-blue-600">ScorpionTrack S5 &amp; Immobiliser</Link></li>
+          <h3 className="font-display font-semibold text-[#0B1220] text-sm mb-3.5">Trackers &amp; Security</h3>
+          <ul className="space-y-2.5 text-sm text-[#64748B]">
+            <li>
+              <Link href="/products" className="hover:text-[#2563EB] transition-colors">
+                All Products
+              </Link>
+            </li>
+            <li>
+              <Link href="/products?install=without" className="hover:text-[#2563EB] transition-colors">
+                Self-Install Trackers
+              </Link>
+            </li>
+            <li>
+              <Link href="/products?install=with" className="hover:text-[#2563EB] transition-colors">
+                Professionally Fitted Systems
+              </Link>
+            </li>
+            <li>
+              <Link href="/products?category=Ghost+Immobiliser" className="hover:text-[#2563EB] transition-colors">
+                Ghost Immobilisers
+              </Link>
+            </li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900 text-sm mb-3">Platform &amp; Compliance</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/fleet-tracking" className="hover:text-blue-600">10-Truck Live Fleet Demo</Link></li>
-            <li><Link href="/track" className="hover:text-blue-600">Track My Booking</Link></li>
-            <li><Link href="/certifications" className="hover:text-blue-600">GlobalMetrics Certificates</Link></li>
-            <li><Link href="/contact" className="hover:text-blue-600">Get a Quote / Book Fitting</Link></li>
+          <h3 className="font-display font-semibold text-[#0B1220] text-sm mb-3.5">By Vehicle &amp; Platform</h3>
+          <ul className="space-y-2.5 text-sm text-[#64748B]">
+            <li>
+              <Link href="/vehicles/cars" className="hover:text-[#2563EB] transition-colors">
+                Cars &amp; Keyless 4x4s
+              </Link>
+            </li>
+            <li>
+              <Link href="/vehicles/vans" className="hover:text-[#2563EB] transition-colors">
+                Vans &amp; Commercial
+              </Link>
+            </li>
+            <li>
+              <Link href="/vehicles/motorhomes" className="hover:text-[#2563EB] transition-colors">
+                Motorhomes &amp; Caravans
+              </Link>
+            </li>
+            <li>
+              <Link href="/vehicles/plant-machinery" className="hover:text-[#2563EB] transition-colors">
+                Plant &amp; Machinery
+              </Link>
+            </li>
+            <li>
+              <Link href="/fleet-tracking" className="hover:text-[#2563EB] transition-colors">
+                Interactive Fleet Demo
+              </Link>
+            </li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-semibold text-slate-900 text-sm mb-3">Direct Contact</h4>
-          <ul className="space-y-2 text-sm">
-            <li>Phone / WhatsApp: 07845 991999</li>
-            <li>Email: info@veltrackers.co.uk</li>
-            <li>Payments: Stripe • Klarna • Clearpay</li>
+          <h3 className="font-display font-semibold text-[#0B1220] text-sm mb-3.5">Customer Support</h3>
+          <ul className="space-y-2.5 text-sm text-[#64748B]">
+            <li>
+              <Link href="/track" className="hover:text-[#2563EB] transition-colors">
+                Track My Booking
+              </Link>
+            </li>
+            <li>
+              <Link href="/certifications" className="hover:text-[#2563EB] transition-colors">
+                Certifications &amp; Compliance
+              </Link>
+            </li>
+            <li>
+              <Link href="/about" className="hover:text-[#2563EB] transition-colors">
+                About Veltrackers
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-[#2563EB] transition-colors">
+                Contact &amp; Quote Enquiry
+              </Link>
+            </li>
+            <li className="pt-1 flex items-center gap-2 text-[#0B1220] font-medium">
+              <Phone className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+              <a href="tel:+447845991999" className="font-mono hover:text-[#2563EB]">
+                07845 991999
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+              <a href="mailto:info@veltrackers.co.uk" className="hover:text-[#2563EB]">
+                info@veltrackers.co.uk
+              </a>
+            </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} VELTRACKERS (Invisi Track UK Ltd). All rights reserved.
+
+      <div className="border-t border-[#E2E8F0] py-5 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#64748B]">
+          <span>© {new Date().getFullYear()} VELTRACKERS (InvisiTrack UK Ltd). All rights reserved.</span>
+          <span>Thatcham S5/S7 • TASSA • UKCA • Bradford BD9</span>
+        </div>
       </div>
     </footer>
   );
